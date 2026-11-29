@@ -1,0 +1,115 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800&family=Fredoka:wght@500;600;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--r:#ff1a1a;--r2:#c40000;--g:#1fbf4a;--k:#0a0a0a}
+body{background:#222;font-family:Montserrat;color:#fff}
+.f{position:relative;width:1080px;height:1350px;overflow:hidden;margin:0 0 40px}
+.logo{display:block}
+.pill{display:inline-flex;align-items:center;gap:12px;font:700 26px Montserrat;letter-spacing:.12em;text-transform:uppercase}
+.dash{display:inline-block;height:8px;border-radius:5px}
+
+/* ---- 1. Foto completa ---- */
+#f1{background:url(local.jpg) center 62%/cover}
+#f1:before{content:"";position:absolute;inset:0;background:
+ linear-gradient(180deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.35) 22%,rgba(0,0,0,0) 38%),
+ linear-gradient(0deg,rgba(0,0,0,.97) 0%,rgba(0,0,0,.9) 28%,rgba(0,0,0,.45) 46%,rgba(0,0,0,0) 60%)}
+#f1 .top{position:absolute;top:52px;left:0;right:0;display:flex;justify-content:center}
+#f1 .top img{height:150px}
+#f1 .t{position:absolute;left:80px;right:80px;bottom:80px}
+#f1 .k{color:var(--r);font:800 30px Montserrat;letter-spacing:.2em}
+#f1 h1{font:900 112px/.95 Montserrat;letter-spacing:-.04em;margin-top:14px;text-transform:uppercase}
+#f1 h1 em{font-style:normal;color:var(--r)}
+#f1 .row{display:flex;justify-content:space-between;align-items:center;margin-top:36px}
+#f1 .tags{display:flex;gap:14px}
+#f1 .tags span{font:700 24px Montserrat;padding:12px 22px;border:2px solid rgba(255,255,255,.55);border-radius:40px}
+#f1 .btn{background:var(--r);font:800 26px Montserrat;padding:18px 30px;border-radius:40px;text-transform:uppercase;letter-spacing:.05em;box-shadow:0 10px 30px rgba(255,0,0,.35)}
+
+/* ---- 2. Rojo editorial ---- */
+#f2{background:var(--r)}
+#f2 .bgword{position:absolute;top:-40px;left:-30px;font:700 430px/1 Fredoka;color:rgba(0,0,0,.08);letter-spacing:-.03em}
+#f2 .head{position:absolute;top:70px;left:80px;right:80px;display:flex;justify-content:space-between;align-items:flex-start}
+#f2 .head img{height:110px;background:#0a0a0a;padding:14px 26px;border-radius:24px;box-sizing:content-box;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25))}
+#f2 .head .pill{margin-top:40px;font-size:22px}
+#f2 h1{position:absolute;top:250px;left:80px;font:900 112px/.92 Montserrat;letter-spacing:-.045em;text-transform:uppercase}
+#f2 h1 span{color:var(--k)}
+#f2 .ph{position:absolute;left:80px;right:80px;bottom:80px;height:600px;border-radius:36px;background:url(local.jpg) center 60%/cover;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+#f2 .st{position:absolute;right:50px;bottom:560px;width:200px;height:200px;border-radius:50%;background:var(--k);display:grid;place-items:center;text-align:center;font:800 26px/1.15 Montserrat;transform:rotate(-10deg);border:5px solid #fff;letter-spacing:.02em}
+#f2 .st b{display:block;color:var(--g);font-size:30px}
+#f2 .cap{position:absolute;left:120px;bottom:120px;background:#fff;color:var(--k);font:800 28px Montserrat;padding:18px 28px;border-radius:18px;display:flex;gap:14px;align-items:center;text-transform:uppercase}
+#f2 .cap i{width:14px;height:14px;border-radius:50%;background:var(--r)}
+
+/* ---- 3. Eventos negro ---- */
+#f3{background:var(--k)}
+#f3 .ph{position:absolute;inset:0 0 auto 0;height:760px;background:url(local.jpg) center 58%/cover;clip-path:polygon(0 0,100% 0,100% 82%,0 100%)}
+#f3 .ph:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.75),rgba(0,0,0,0) 32%)}
+#f3 .redcut{position:absolute;left:0;right:0;top:600px;height:170px;background:var(--r);clip-path:polygon(0 100%,100% 0,100% 24%,0 100%)}
+#f3 .lg{position:absolute;top:46px;left:60px;height:110px}
+#f3 .t{position:absolute;left:80px;right:80px;top:790px}
+#f3 .k{font:800 28px Montserrat;letter-spacing:.22em;color:var(--g)}
+#f3 h1{font:900 104px/.95 Montserrat;letter-spacing:-.04em;margin-top:14px;text-transform:uppercase}
+#f3 h1 span{color:var(--r)}
+#f3 ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:16px 30px;margin-top:40px}
+#f3 li{font:700 31px Montserrat;display:flex;align-items:center;gap:16px}
+#f3 li:before{content:"";width:16px;height:16px;border-radius:50%;background:var(--r);flex:none;box-shadow:0 0 0 6px rgba(255,26,26,.2)}
+#f3 .ft{position:absolute;left:80px;right:80px;bottom:64px;display:flex;justify-content:space-between;align-items:center;border-top:2px solid rgba(255,255,255,.15);padding-top:30px}
+#f3 .ft span{font:600 26px Montserrat;color:rgba(255,255,255,.7)}
+#f3 .ft b{background:var(--r);padding:16px 28px;border-radius:14px;font:800 26px Montserrat;text-transform:uppercase}
+
+/* ---- 4. Verde + rojo, póster tipográfico ---- */
+#f4{background:#0d3b23}
+#f4 .ph{position:absolute;inset:0;background:url(local.jpg) center 60%/cover;opacity:.35;mix-blend-mode:luminosity}
+#f4:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(31,191,74,.25),rgba(0,0,0,.7) 75%);z-index:1}
+#f4 .in{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;padding:90px 80px}
+#f4 .in>img{height:170px}
+#f4 .sm{margin-top:70px;font:italic 600 58px 'Playfair Display';color:#fff}
+#f4 h1{font:900 160px/.88 Montserrat;letter-spacing:-.05em;text-transform:uppercase;margin-top:12px}
+#f4 h1 span{display:block;color:var(--r);font-size:126px;margin-top:8px}
+#f4 .line{display:flex;gap:18px;align-items:center;margin-top:46px;font:700 28px Montserrat;letter-spacing:.18em;text-transform:uppercase}
+#f4 .line i{width:60px;height:8px;border-radius:5px}
+#f4 .card{margin-top:auto;width:100%;display:flex;justify-content:space-between;align-items:center;background:#fff;color:var(--k);border-radius:28px;padding:30px 40px}
+#f4 .card div{text-align:left;font:600 24px/1.3 Montserrat;color:#555}
+#f4 .card div b{display:block;font:900 40px Montserrat;color:var(--k);text-transform:uppercase;letter-spacing:-.02em}
+#f4 .card span{background:var(--r);color:#fff;font:800 26px Montserrat;padding:20px 30px;border-radius:18px;text-transform:uppercase}
+</style></head><body>
+
+<div class="f" id="f1">
+ <div class="top"><img src="logo.png"></div>
+ <div class="t">
+  <div class="k">FOOD &amp; DRINKS · EVENTOS</div>
+  <h1>Tu nuevo<br>lugar <em>favorito</em></h1>
+  <div class="row"><div class="tags"><span>Comida</span><span>Tragos</span><span>Amigos</span></div><div class="btn">Reservá tu mesa</div></div>
+ </div>
+</div>
+
+<div class="f" id="f2">
+ <div class="bgword">Rabbit</div>
+ <div class="head"><img src="logo.png"><span class="pill"><span class="dash" style="width:40px;background:#fff"></span>Abierto hoy</span></div>
+ <h1>Comer,<br>brindar <span>y</span><br><span>disfrutar.</span></h1>
+ <div class="ph"></div>
+ <div class="st"><div><b>NUEVO</b>ESPACIO<br>AL AIRE<br>LIBRE</div></div>
+ <div class="cap"><i></i>Te esperamos en Rabbit</div>
+</div>
+
+<div class="f" id="f3">
+ <div class="ph"></div><div class="redcut"></div>
+ <img class="lg" src="logo.png">
+ <div class="t">
+  <div class="k">— EVENTOS EN RABBIT</div>
+  <h1>Festejá<br>con <span>nosotros</span></h1>
+  <ul><li>Cumpleaños</li><li>After office</li><li>Reuniones</li><li>Eventos privados</li></ul>
+ </div>
+ <div class="ft"><span>Food &amp; Drinks · Eventos</span><b>Consultá fechas</b></div>
+</div>
+
+<div class="f" id="f4">
+ <div class="ph"></div>
+ <div class="in">
+  <img src="logo.png">
+  <div class="sm">Este finde</div>
+  <h1>Nos vemos<span>en Rabbit</span></h1>
+  <div class="line"><i style="background:var(--g)"></i>Comida · Tragos · Música<i style="background:var(--r)"></i></div>
+  <div class="card"><div><b>Reservá tu mesa</b>Escribinos por mensaje directo</div><span>Reservar</span></div>
+ </div>
+</div>
+</body></html>
