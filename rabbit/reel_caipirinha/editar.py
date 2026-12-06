@@ -71,13 +71,13 @@ def zoom(im, z, fx, fy):
 x = np.linspace(0, 1, 256)
 def curva(g, lift, gain):
     s = np.clip(x - 0.045 * np.sin(2 * np.pi * x), 0, 1) ** g; return np.clip(lift + s * (gain - lift), 0, 1)
-LUT = [np.round(curva(g, l, k) * 255).astype(np.uint8) for g, l, k in ((1.0, 0.015, 1.0), (0.98, 0.015, 1.0), (1.0, 0.02, 0.97))]
+LUT = [np.round(curva(g, l, k) * 255).astype(np.uint8) for g, l, k in ((1.02, 0.012, 0.975), (1.0, 0.015, 0.99), (0.96, 0.03, 1.0))]
 yy, xx = np.mgrid[0:H, 0:W]
 VIG = np.clip(1 - 0.30 * (((xx - W / 2) / (W * 0.75)) ** 2 + ((yy - H * 0.47) / (H * 0.7)) ** 2), 0.62, 1)[..., None].astype(np.float32)
 def grade(im):
     im = im.filter(ImageFilter.UnsharpMask(radius=1.6, percent=45, threshold=2))
     a = np.asarray(im); a = np.stack([LUT[c][a[..., c]] for c in range(3)], -1).astype(np.float32)
-    lum = a @ np.array([0.299, 0.587, 0.114], np.float32); a = lum[..., None] + (a - lum[..., None]) * 1.10
+    lum = a @ np.array([0.299, 0.587, 0.114], np.float32); a = lum[..., None] + (a - lum[..., None]) * 0.96
     return np.clip(a * VIG, 0, 255).astype(np.uint8)
 
 # ---------- línea de tiempo ----------
@@ -120,7 +120,7 @@ logo = Image.open(f"{AQUI}/logo.png").convert("RGBA"); LW = 760; logo = logo.res
 logo_chico = logo.resize((560, round(logo.height * 560 / logo.width)), Image.LANCZOS)
 T_PLACA = sombra(dashes(texto([("Vení a probar", mont(56, 700), BLANCO, 40), ("nuestros tragos", play(110), BLANCO, 150)], 260), 235), 22, 0.75)
 
-GRAD = np.zeros((H, W, 4), np.uint8); GRAD[..., 3] = (np.clip((np.arange(H) - 900) / 650, 0, 1) ** 1.2 * 200)[:, None]
+GRAD = np.zeros((H, W, 4), np.uint8); GRAD[..., 3] = (np.clip((np.arange(H) - 1050) / 600, 0, 1) ** 1.2 * 200)[:, None]
 GRAD = Image.fromarray(GRAD, "RGBA")
 
 def mostrar(fr, im, t, t0, t1, y, dy=50):
@@ -145,8 +145,8 @@ for n in range(TOTAL):
     fr = fr.convert("RGBA")
     if n < 6: fr = Image.blend(Image.new("RGBA", (W, H), (0, 0, 0, 255)), fr, n / 6)
     fr.alpha_composite(GRAD)
-    mostrar(fr, T_GANCHO, t, 0.25, fin(0) - 0.2, 1150)
-    mostrar(fr, T_DETALLE, t, inicio(7) + 0.4, fin(8) - 0.3, 1250)
+    mostrar(fr, T_GANCHO, t, 0.25, fin(0) - 0.2, 1330)
+    mostrar(fr, T_DETALLE, t, inicio(7) + 0.4, fin(8) - 0.3, 1390)
     mostrar(fr, T_FINAL, t, inicio(K_FOTO) + 0.3, fin(K_FOTO) - 0.15, 1180)
     if inicio(K_FOTO) + 0.75 <= t < fin(K_FOTO) + 0.1:              # logo debajo de "te espera en"
         p = ease((t - inicio(K_FOTO) - 0.75) / 0.5) * (1 - ease((t - fin(K_FOTO) + 0.15) / 0.25))
