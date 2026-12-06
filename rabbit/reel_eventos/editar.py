@@ -13,13 +13,13 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 SDR, CUMPLE, TRANS, SALIDA = sys.argv[1:5]
 AQUI = os.path.dirname(os.path.abspath(__file__))
 FUENTES = f"{AQUI}/../reel_cumple/fuentes"
-TELEFONO = os.environ.get("TELEFONO", "").strip()
+TELEFONO = os.environ.get("TELEFONO", "3764 82-1217").strip()
 W, H, FPS, SR = 1080, 1920, 30, 48000
 SPF = SR // FPS
 ROJO, VERDE, BLANCO, NEGRO = (255, 26, 26), (31, 191, 74), (255, 255, 255), (12, 12, 12)
 
 # ---------------- 1. Tramos del dueño sin silencios ----------------
-CLIPS = ["a1", "a2", "a3", "a4", "a5"]
+CLIPS = ["a1", "a2", "a3", "a5"]   # a4 (redes/teléfono) se quita: repetía el cierre de a5
 WAVS = {"a1": "8d6773f2-IMG_5813.wav", "a2": "6bc37763-IMG_5813.wav", "a3": "b2d01881-IMG_5813.wav",
         "a4": "aca788ff-IMG_5813.wav", "a5": "696fed3d-IMG_5814.wav"}
 vad = json.load(open(f"{SDR}/vad.json"))
@@ -104,7 +104,6 @@ BROLL = [
     (T("a3", 8) - 0.05, E("a3", 10) + 0.05, "cumple:hd1", 0.0),        # "¡tenemos eventos también!"
     (E("a3", 10) + 0.05, E("a3", 17) + 0.05, "cumple:hd2", 0.3),       # "Esta semana, hoy estamos cumpliendo 7 días"
     (E("a3", 17) + 0.05, E("a3", 22) + 0.25, "cumple:hd5", 0.6),       # "y tuvimos ya 15 cumpleaños"
-    (T("a4", 15) - 0.05, E("a4", 22) + 0.2, "b_mesas", 0.5),           # "te escuchamos, estamos con vos, lo que necesites"
     (T("a5", 15) - 0.05, E("a5", 21) + 0.2, "b_golf_salon", 2.6),      # "cumpleaños, despedida de soltero, despedida de año"
 ]
 BROLL = [(round(a * FPS), round(b * FPS), s, st) for a, b, s, st in BROLL]
@@ -195,13 +194,12 @@ CHIPS = [  # (desde, hasta, imagen) en segundos
     (T("a1", 15), E("a1", 17) + 0.6, chip("Lavalle 3288", ico_pin)),
     (T("a1", 19), E("a1", 29) + 0.15, chip("De lunes a lunes", ico_reloj, "desde las 19 h")),
     (T("a2", 19), E("a2", 25) + 0.4, chip("Estacionamiento enfrente", ico_p)),
-    (T("a4", 4), E("a4", 14) + 0.3, chip("@rabbit.posadas", ico_ig)),
 ]
 if TELEFONO:
     CHIPS.append((T("a5", 0), E("a5", 14) + 0.3, chip(TELEFONO, ico_tel, "Reservas y consultas")))
 else:
     CHIPS.append((T("a5", 0), E("a5", 14) + 0.3, chip("@rabbit.posadas", ico_ig, "Escribinos por mensaje")))
-CHIP_Y = 1110
+CHIP_Y = 1450                        # debajo de los subtítulos: nada tapa la cara del dueño
 
 # título "¡Tenemos EVENTOS!"
 def titulo_eventos():
@@ -261,7 +259,7 @@ def placa_txt():
     d.text((W / 2, 200), "CUMPLEAÑOS · REUNIONES · EVENTOS", font=mont(36, 700), fill=(235, 235, 235), anchor="mm")
     d.rounded_rectangle((W / 2 - 260, 270, W / 2 + 260, 360), 45, fill=ROJO)
     d.text((W / 2, 315), "@rabbit.posadas", font=mont(46, 800), fill=BLANCO, anchor="mm")
-    d.text((W / 2, 430), "Lavalle 3288", font=mont(38, 600), fill=(235, 235, 235), anchor="mm")
+    d.text((W / 2, 425), TELEFONO + "  ·  Lavalle 3288", font=mont(38, 700), fill=(235, 235, 235), anchor="mm")
     return sombra(im, 20, 0.7)
 PLACA = placa_txt()
 GRAD = np.zeros((H, W, 4), np.uint8); GRAD[..., 3] = (np.clip((np.arange(H) - 950) / 700, 0, 1) ** 1.2 * 170)[:, None]
