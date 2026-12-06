@@ -26,10 +26,23 @@ vad = json.load(open(f"{SDR}/vad.json"))
 vad["a5"] = [s for s in vad["a5"] if s[1] - s[0] > 0.2]          # descarta un ruido suelto
 def dur_clip(c):
     w = wave.open(f"{SDR}/{c}_clean.wav"); return w.getnframes() / w.getframerate()
+# partes que se quitan a pedido (tiempos en el clip original): "despedida de soltero... eh..."
+EXCLUIR = {"a5": [(5.55, 7.58)]}
+def recortar(c, tramos):
+    for x0, x1 in EXCLUIR.get(c, []):
+        nuevo = []
+        for a, b in tramos:
+            if b <= x0 or a >= x1: nuevo.append([a, b])
+            else:
+                if a < x0: nuevo.append([a, x0 - 0.14])          # compensa el margen que se suma después
+                if b > x1: nuevo.append([x1 + 0.06, b])
+        tramos = nuevo
+    return tramos
+def excluido(c, t): return any(x0 <= t < x1 for x0, x1 in EXCLUIR.get(c, []))
 SEG = []                                                          # (clip, t0, t1) en el original
 for c in CLIPS:
     D = dur_clip(c)
-    for a, b in vad[c]:
+    for a, b in recortar(c, vad[c]):
         t0, t1 = max(0, a - 0.06), min(D, b + 0.14)
         if SEG and SEG[-1][0] == c and t0 <= SEG[-1][2]: SEG[-1] = (c, SEG[-1][1], t1)
         else: SEG.append((c, t0, t1))
@@ -65,6 +78,7 @@ PAL = []   # dict(texto, t0, t1, clip, i)
 for c in CLIPS:
     for i, (s, e, w) in enumerate(asr[WAVS[c]]):
         txt = FIX.get((c, i), w.strip())
+        if excluido(c, (s + min(e, s + 0.4)) / 2): continue
         t0, t1 = a_salida(c, s), a_salida(c, e)
         if txt == "":
             PAL[-1]["t1"] = t1; continue
@@ -236,8 +250,8 @@ def contador(t):
     return sombra(im, 24, 0.8)
 
 # lista de eventos que nombra el dueño
-LISTA = [("Cumpleaños", T("a5", 15)), ("Despedida de soltero", T("a5", 16)), ("Despedida de año", T("a5", 19))]
-LISTA_FIN = E("a5", 21) + 0.5
+LISTA = [("Cumpleaños", T("a5", 15)), ("Despedida de año", T("a5", 19))]
+LISTA_FIN = E("a5", 21) - 0.1                    # se van antes de volver al dueño
 def item(txt):
     f = mont(56, 800); tw = ImageDraw.Draw(Image.new("RGB", (1, 1))).textlength(txt, font=f)
     im = Image.new("RGBA", (int(tw) + 150, 140), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
