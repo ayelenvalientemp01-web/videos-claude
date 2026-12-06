@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 SDR, CUMPLE, TRANS, SALIDA = sys.argv[1:5]
 AQUI = os.path.dirname(os.path.abspath(__file__))
 FUENTES = f"{AQUI}/../reel_cumple/fuentes"
-TELEFONO = os.environ.get("TELEFONO", "3764 82-1217").strip()
+TELEFONO = os.environ.get("TELEFONO", "3764821217").strip()
 W, H, FPS, SR = 1080, 1920, 30, 48000
 SPF = SR // FPS
 ROJO, VERDE, BLANCO, NEGRO = (255, 26, 26), (31, 191, 74), (255, 255, 255), (12, 12, 12)
@@ -195,8 +195,23 @@ CHIPS = [  # (desde, hasta, imagen) en segundos
     (T("a1", 19), E("a1", 29) + 0.15, chip("De lunes a lunes", ico_reloj, "desde las 19 h")),
     (T("a2", 19), E("a2", 25) + 0.4, chip("Estacionamiento enfrente", ico_p)),
 ]
+def chip_tel(num):
+    """número de teléfono destacado: fondo rojo, cifras grandes."""
+    f = mont(84, 900); fs = mont(30, 700)
+    d0 = ImageDraw.Draw(Image.new("RGB", (1, 1))); tw = d0.textlength(num, font=f)
+    w, h = int(tw + 190), 168
+    im = Image.new("RGBA", (w + 40, h + 40), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((20, 20, 20 + w, 20 + h), 34, fill=ROJO + (255,), outline=BLANCO, width=4)
+    cx, cy = 20 + 62, 20 + h / 2       # ícono de teléfono
+    d.rounded_rectangle((cx - 24, cy - 40, cx + 24, cy + 40), 11, outline=BLANCO, width=7)
+    d.line((cx - 9, cy + 26, cx + 9, cy + 26), fill=BLANCO, width=6)
+    d.text((20 + 122, 20 + 22), "RESERVAS Y CONSULTAS", font=fs, fill=(255, 225, 225))
+    d.text((20 + 118, 20 + 58), num, font=f, fill=BLANCO)
+    return sombra(im, 22, 0.6)
+TEL_IMG = chip_tel(TELEFONO) if TELEFONO else None
+TEL_T = (T("a5", 0), E("a5", 14) + 0.4)
 if TELEFONO:
-    CHIPS.append((T("a5", 0), E("a5", 14) + 0.3, chip(TELEFONO, ico_tel, "Reservas y consultas")))
+    pass
 else:
     CHIPS.append((T("a5", 0), E("a5", 14) + 0.3, chip("@rabbit.posadas", ico_ig, "Escribinos por mensaje")))
 CHIP_Y = 1450                        # debajo de los subtítulos: nada tapa la cara del dueño
@@ -254,12 +269,13 @@ def entrada(t, t0, t1, dur=0.35):
 logo = Image.open(f"{AQUI}/logo.png").convert("RGBA"); LW = 780
 logo = logo.resize((LW, round(logo.height * LW / logo.width)), Image.LANCZOS)
 def placa_txt():
-    im = Image.new("RGBA", (W, 520), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    im = Image.new("RGBA", (W, 580), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     d.text((W / 2, 70), "¡Te esperamos!", font=play(104), fill=BLANCO, anchor="mm")
     d.text((W / 2, 200), "CUMPLEAÑOS · REUNIONES · EVENTOS", font=mont(36, 700), fill=(235, 235, 235), anchor="mm")
     d.rounded_rectangle((W / 2 - 260, 270, W / 2 + 260, 360), 45, fill=ROJO)
     d.text((W / 2, 315), "@rabbit.posadas", font=mont(46, 800), fill=BLANCO, anchor="mm")
-    d.text((W / 2, 425), TELEFONO + "  ·  Lavalle 3288", font=mont(38, 700), fill=(235, 235, 235), anchor="mm")
+    d.text((W / 2, 440), TELEFONO, font=mont(64, 900), fill=BLANCO, anchor="mm")
+    d.text((W / 2, 510), "Lavalle 3288", font=mont(34, 600), fill=(225, 225, 225), anchor="mm")
     return sombra(im, 20, 0.7)
 PLACA = placa_txt()
 GRAD = np.zeros((H, W, 4), np.uint8); GRAD[..., 3] = (np.clip((np.arange(H) - 950) / 700, 0, 1) ** 1.2 * 170)[:, None]
@@ -312,6 +328,13 @@ for n in range(TOTAL):
             a = entrada(t, t0, t1)
             if a > 0:
                 dy = int(40 * (1 - ease((t - t0) / 0.35))); fr.alpha_composite(alfa(img, a), ((W - img.width) // 2, CHIP_Y + dy))
+        # teléfono destacado (con un leve pulso)
+        if TEL_IMG is not None:
+            a = entrada(t, TEL_T[0], TEL_T[1], 0.3)
+            if a > 0:
+                s = (0.7 + 0.3 * back((t - TEL_T[0]) / 0.45)) * (1 + 0.025 * np.sin(2 * np.pi * 1.4 * max(0, t - TEL_T[0] - 0.5)))
+                im = alfa(TEL_IMG.resize((int(TEL_IMG.width * s), int(TEL_IMG.height * s)), Image.BICUBIC), a)
+                fr.alpha_composite(im, ((W - im.width) // 2, 1525 - im.height // 2))
         # subtítulos
         if not en_tit:
             for k, gr in enumerate(GRUPOS):
@@ -321,7 +344,8 @@ for n in range(TOTAL):
                     s = 0.9 + 0.1 * back((t - g0) / 0.18); im = subtitulo(gr, t)
                     if s < 0.999:
                         im = im.resize((int(W * s), int(200 * s)), Image.BICUBIC)
-                    fr.alpha_composite(im, ((W - im.width) // 2, SUB_Y + (200 - im.height) // 2)); break
+                    sy = SUB_Y - 55 if TEL_IMG is not None and TEL_T[0] - 0.1 <= t <= TEL_T[1] + 0.3 else SUB_Y
+                    fr.alpha_composite(im, ((W - im.width) // 2, sy + (200 - im.height) // 2)); break
     else:
         p = ease((t - fin_t0 - 0.15) / 0.6)
         if p > 0:
