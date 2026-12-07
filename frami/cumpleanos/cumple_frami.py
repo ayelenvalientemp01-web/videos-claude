@@ -1,4 +1,5 @@
-"""Saludo de cumpleaños de FRAMI (1920x1080), versión refinada de la pieza original.
+"""Saludo de cumpleaños de FRAMI (1920x1080), versión 4: ramo de 7 globos, confeti en capas
+(fondo, nítido y desenfocado en primer plano) y serpentinas; base de la pieza original.
 
 Se conserva la estructura (texto a la izquierda, círculo amarillo con globos a la derecha),
 la paleta institucional, el logo y los textos. Cambios de criterio:
@@ -30,7 +31,7 @@ BLANCO = (255, 255, 255)
 LAVANDA = (214, 221, 255)
 
 # círculo y globos (coordenadas a 1x)
-CX, CY, CR = 1530, 545, 300
+CX, CY, CR = 1520, 540, 315
 YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
 
 
@@ -121,70 +122,146 @@ def moño(dr, x, y):
     dr.ellipse(k(x - 11, y - 11, x + 11, y + 11), fill=(196, 0, 40))
 
 
-def ilustracion(img):
-    # sombra del círculo y círculo
-    s = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(s).ellipse(k(CX - CR, CY - CR + 26, CX + CR, CY + CR + 26), fill=(10, 14, 50, 120))
-    img.alpha_composite(s.filter(ImageFilter.GaussianBlur(30 * K)))
-    d = ImageDraw.Draw(img)
-    d.ellipse(k(CX - CR, CY - CR, CX + CR, CY + CR), fill=AMARILLO)
-    # arco fino (no el anillo completo)
-    ra = CR + 58
-    d.arc(k(CX - ra, CY - ra, CX + ra, CY + ra), 292, 400, fill=(255, 255, 255, 70), width=int(2 * K))
-    d.arc(k(CX - ra, CY - ra, CX + ra, CY + ra), 130, 168, fill=(255, 255, 255, 55), width=int(2 * K))
+def confeti_pieza(dr, x, y, tam, ang, color, forma, alfa=255):
+    c = color + (alfa,)
+    if forma == "rect":
+        w, h = tam, tam * 0.45
+        pts = []
+        for dx, dy in ((-w, -h), (w, -h), (w, h), (-w, h)):
+            ca, sa = math.cos(ang), math.sin(ang)
+            pts.append(((x + (dx * ca - dy * sa) / 2) * K, (y + (dx * sa + dy * ca) / 2) * K))
+        dr.polygon(pts, fill=c)
+    elif forma == "circ":
+        r = tam * 0.32
+        dr.ellipse(k(x - r, y - r, x + r, y + r), fill=c)
+    else:                                   # triángulo
+        pts = [((x + tam * 0.5 * math.cos(ang + i * 2.094)) * K,
+                (y + tam * 0.5 * math.sin(ang + i * 2.094)) * K) for i in range(3)]
+        dr.polygon(pts, fill=c)
 
-    # globos: (cx, cy, rx, ry, color, claro, oscuro)
+
+def serpentina(dr, x0, y0, ang, largo, color, amp=13, periodo=46, ancho=5):
+    """Serpentina enrulada: recorrido recto con oscilación perpendicular que se atenúa."""
+    ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    pts = []
+    for i in range(int(largo)):
+        t = i / largo
+        o = amp * math.sin(2 * math.pi * i / periodo) * (1 - 0.4 * t)
+        x = x0 + ca * i - sa * o
+        y = y0 + sa * i + ca * o
+        pts.append((x * K, y * K))
+    dr.line(pts, fill=color, width=int(ancho * K), joint="curve")
+
+
+COLORES_CONFETI = [AMARILLO, ROJO, BLANCO, (150, 172, 255), AMARILLO, ROJO]
+
+
+def zona_texto(x, y):
+    return (110 < x < 1080 and 150 < y < 760) or (110 < x < 700 and 780 < y < 980)
+
+
+def confeti(img, semilla, n, tam_rng, alfa_rng, desenfoque=0, sesgo=0.75):
+    rng = np.random.default_rng(semilla)
+    capa = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    dr = ImageDraw.Draw(capa)
+    puestos = 0
+    while puestos < n:
+        # más densidad alrededor del ramo; algo de lluvia por arriba de todo el ancho
+        if rng.random() < sesgo:
+            a = rng.uniform(0, 2 * math.pi)
+            r = rng.uniform(CR * 0.9, CR * 1.9)
+            x, y = CX + r * math.cos(a), CY + r * math.sin(a) * 0.95
+        else:
+            x, y = rng.uniform(20, 1900), rng.uniform(20, 300)
+        if not (10 < x < 1910 and 10 < y < 1070) or zona_texto(x, y):
+            continue
+        confeti_pieza(dr, x, y, rng.uniform(*tam_rng), rng.uniform(0, math.pi),
+                      COLORES_CONFETI[rng.integers(len(COLORES_CONFETI))],
+                      ("rect", "rect", "circ", "tri")[rng.integers(4)],
+                      int(rng.uniform(*alfa_rng)))
+        puestos += 1
+    if desenfoque:
+        capa = capa.filter(ImageFilter.GaussianBlur(desenfoque * K))
+    img.alpha_composite(capa)
+
+
+def ilustracion(img):
+    # halo cálido detrás del círculo
+    g = np.exp(-(((XX - CX * K) ** 2 + (YY - CY * K) ** 2) / ((CR * 1.45) * K) ** 2)) * 0.32
+    halo = np.zeros((H, W, 4), np.uint8)
+    halo[..., :3] = (255, 200, 60)
+    halo[..., 3] = (g * 255).astype(np.uint8)
+    img.alpha_composite(Image.fromarray(halo, "RGBA"))
+    # círculo con leve degradé
+    m = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(m).ellipse(k(CX - CR, CY - CR, CX + CR, CY + CR), fill=255)
+    d = np.sqrt((XX - (CX - CR * 0.3) * K) ** 2 + (YY - (CY - CR * 0.35) * K) ** 2) / (CR * 2.2 * K)
+    d = np.clip(d, 0, 1)[..., None]
+    col = np.array((255, 222, 80), np.float32) * (1 - d) + np.array((236, 176, 10), np.float32) * d
+    circ = Image.fromarray(col.astype(np.uint8)).convert("RGBA")
+    circ.putalpha(m)
+    s = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(s).ellipse(k(CX - CR, CY - CR + 26, CX + CR, CY + CR + 26), fill=(10, 14, 50, 110))
+    img.alpha_composite(s.filter(ImageFilter.GaussianBlur(30 * K)))
+    img.alpha_composite(circ)
+
+    # serpentinas detrás del ramo
+    dr = ImageDraw.Draw(img)
+    serpentina(dr, CX + 250, CY - 390, 60, 230, (255, 255, 255, 200))
+    serpentina(dr, CX - 420, CY + 250, -20, 200, AMARILLO + (230,))
+    serpentina(dr, CX + 300, CY + 300, 110, 180, ROJO + (230,))
+    serpentina(dr, 1180, 70, 25, 170, ROJO + (210,), amp=10, periodo=40, ancho=4)
+
+    # confeti de fondo (detrás de los globos)
+    confeti(img, 3, 70, (12, 22), (170, 240))
+
+    # ramo: (cx, cy, rx, ry, color, claro, oscuro), de atrás hacia adelante
+    ORO = ((240, 178, 0), (255, 226, 110), (176, 112, 0))
+    BL = ((245, 246, 252), BLANCO, (190, 196, 224))
+    RJ = (ROJO, (255, 92, 110), (150, 0, 30))
+    AZ = (AZUL_GLOBO, (96, 116, 220), (22, 30, 90))
+    AZC = ((70, 110, 230), (140, 170, 255), (30, 50, 140))
     globos = [
-        (CX - 150, CY - 20, 108, 128, ROJO, (255, 92, 110), (150, 0, 30)),
-        (CX + 150, CY + 55, 100, 118, AZUL_GLOBO, (96, 116, 220), (22, 30, 90)),
-        (CX + 10, CY - 205, 128, 150, (245, 246, 252), BLANCO, (196, 202, 228)),
+        (CX + 190, CY - 230, 92, 108) + AZC,
+        (CX - 250, CY - 250, 86, 100) + ORO,
+        (CX + 300, CY - 40, 64, 76) + RJ,
+        (CX - 10, CY - 200, 126, 148) + BL,
+        (CX - 180, CY + 0, 104, 122) + RJ,
+        (CX + 165, CY + 50, 100, 118) + AZ,
+        (CX + 30, CY + 105, 66, 78) + ORO,
     ]
-    # sombra de los globos sobre el círculo (solo dentro del círculo)
+    # sombra sobre el círculo
     sg = Image.new("L", (W, H), 0)
     ds = ImageDraw.Draw(sg)
     for cx, cy, rx, ry, *_ in globos:
-        ds.polygon([(x + 34 * K, y + 40 * K) for x, y in forma_globo(cx, cy, rx, ry)], fill=110)
-    sg = sg.filter(ImageFilter.GaussianBlur(26 * K))
-    mc = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(mc).ellipse(k(CX - CR, CY - CR, CX + CR, CY + CR), fill=255)
-    sg = Image.fromarray((np.asarray(sg, np.float32) * np.asarray(mc, np.float32) / 255).astype(np.uint8))
-    capa_s = Image.new("RGBA", (W, H), (150, 100, 0, 0))
+        ds.polygon([(x + 32 * K, y + 38 * K) for x, y in forma_globo(cx, cy, rx, ry)], fill=95)
+    sg = sg.filter(ImageFilter.GaussianBlur(24 * K))
+    sg = Image.fromarray((np.asarray(sg, np.float32) * np.asarray(m, np.float32) / 255).astype(np.uint8))
+    capa_s = Image.new("RGBA", (W, H), (150, 95, 0, 0))
     capa_s.putalpha(sg)
     img.alpha_composite(capa_s)
 
-    # hilos (detrás de los globos) y moño
-    mx, my = CX + 15, CY + 300
+    # hilos y moño
+    mx, my = CX - 10, CY + 345
     capa = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     dh = ImageDraw.Draw(capa)
-    nudos = []
-    for cx, cy, rx, ry, *_ in globos:
-        nudos.append((cx, cy + ry * 1.08 + 16))
-    for (x, y), curva in zip(nudos, (-40, 50, 20)):
-        hilo(dh, (x, y), (mx, my), curva)
-    # cola que cae hasta el borde inferior
-    hilo(dh, (mx, my), (mx - 30, 1080 + 10), 45)
+    curvas = (60, -50, 70, 20, -40, 50, 10)
+    for (cx, cy, rx, ry, *_), c in zip(globos, curvas):
+        hilo(dh, (cx, cy + ry * 1.08 + 16), (mx, my), c)
+    hilo(dh, (mx, my), (mx - 40, 1090), 50)
     img.alpha_composite(capa)
     capa = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    for g in globos:
-        globo(capa, *g)
+    for gl in globos:
+        globo(capa, *gl)
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sh.putalpha(capa.getchannel("A").filter(ImageFilter.GaussianBlur(10 * K)).point(lambda v: v * 60 // 255))
     img.alpha_composite(sh, (0, 8 * K))
     img.alpha_composite(capa)
     moño(ImageDraw.Draw(img), mx, my)
 
-    # acentos (pocos y ubicados sobre el arco)
-    d = ImageDraw.Draw(img)
-    def en_arco(ang, r=ra):
-        return CX + r * math.cos(math.radians(ang)), CY + r * math.sin(math.radians(ang))
-    x, y = en_arco(40)
-    d.ellipse(k(x - 7, y - 7, x + 7, y + 7), fill=AMARILLO)
-    x, y = en_arco(168)
-    d.ellipse(k(x - 5, y - 5, x + 5, y + 5), fill=BLANCO)
-    x, y = en_arco(345, ra + 34)
-    d.line(k(x - 11, y - 11, x + 11, y + 11), fill=ROJO, width=int(6 * K))
-    x, y = en_arco(292, ra + 38)
-    d.line(k(x - 9, y + 11, x + 9, y - 11), fill=AMARILLO, width=int(6 * K))
+    # confeti nítido delante y piezas grandes desenfocadas (profundidad)
+    confeti(img, 11, 38, (10, 18), (220, 255), sesgo=0.85)
+    confeti(img, 29, 9, (34, 54), (200, 235), desenfoque=5, sesgo=0.9)
 
 
 # ----------------------------------------------------------------- texto
