@@ -1,0 +1,80 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Caveat:wght@700&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--r:#ff1a1a;--r2:#d10000;--g:#1fbf4a;--k:#111;--crema:#fff6e8}
+body{width:1080px;height:1920px;overflow:hidden;background:var(--crema);font-family:Montserrat;color:var(--k)}
+.s{position:relative;width:1080px;height:1920px;overflow:hidden;
+ background:radial-gradient(circle at 50% 46%,#ffe7c2 0%,rgba(255,231,194,0) 46%),
+ radial-gradient(circle at 1px 1px,rgba(17,17,17,.07) 2px,transparent 2.5px) 0 0/36px 36px,var(--crema)}
+.emo{font-family:'Noto Color Emoji'}
+/* rayos de sol suaves detrás del sello */
+.rayos{position:absolute;left:50%;top:880px;width:1700px;height:1700px;margin:-850px 0 0 -850px;border-radius:50%;
+ background:repeating-conic-gradient(from 0deg,rgba(255,26,26,.07) 0 7deg,transparent 7deg 18deg);
+ -webkit-mask:radial-gradient(circle,#000 30%,transparent 62%);mask:radial-gradient(circle,#000 30%,transparent 62%)}
+/* saludo */
+.top{position:absolute;top:225px;left:90px;right:90px}
+.logo{position:absolute;left:740px;top:1015px;width:150px;height:150px;border-radius:50%;background:#111;border:6px solid #fff;display:grid;place-items:center;transform:rotate(12deg);box-shadow:0 12px 26px rgba(0,0,0,.25);z-index:4}
+.logo img{height:118px;margin-left:6px}
+.hola{font:700 112px/0.95 Caveat;color:var(--r);transform:rotate(-4deg);transform-origin:left;margin-left:-6px}
+.hola .emo{font-size:84px;vertical-align:8px;margin-left:6px}
+.sub{font:600 40px/1.25 Montserrat;margin-top:30px;max-width:820px}
+.sub b{font-weight:800;background:linear-gradient(transparent 58%,rgba(31,191,74,.35) 58%);padding:0 4px}
+/* sello 25% */
+.sello{position:absolute;left:50%;top:880px;width:560px;height:560px;margin:-280px 0 0 -280px;transform:rotate(-7deg)}
+.estrella{position:absolute;inset:0;background:var(--r);filter:drop-shadow(0 22px 30px rgba(209,0,0,.35))}
+.anillo{position:absolute;inset:58px;border-radius:50%;border:5px dashed rgba(255,255,255,.65)}
+.num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center}
+.num .p{font:700 250px/0.8 Fredoka;letter-spacing:-.04em;display:flex;align-items:flex-start;margin-left:10px}
+.num .p small{font:700 120px/1 Fredoka;margin-top:14px;margin-left:4px}
+.num .off{font:900 92px/1 Montserrat;letter-spacing:.06em;margin-top:6px}
+.cinta{position:absolute;left:50%;top:570px;;transform:translateX(-50%) rotate(4deg);background:#111;color:#fff;
+ font:800 46px Montserrat;letter-spacing:.02em;padding:22px 40px;white-space:nowrap;box-shadow:0 12px 28px rgba(0,0,0,.25);z-index:3}
+.cinta span{color:#ffd23f}
+.efectivo{position:absolute;left:50%;top:1186px;transform:translateX(-50%) rotate(-2deg);background:var(--g);color:#fff;
+ font:800 40px Montserrat;padding:18px 40px;border-radius:60px;white-space:nowrap;box-shadow:0 10px 24px rgba(31,191,74,.35);z-index:3}
+.efectivo .emo{font-size:40px;margin-right:12px}
+/* comidas */
+.comidas{position:absolute;left:0;right:0;top:1300px;display:flex;justify-content:center;gap:34px}
+.item{width:240px;padding:14px 0 16px;background:#fff;border-radius:34px;text-align:center;box-shadow:0 14px 30px rgba(0,0,0,.12);border:4px solid #111}
+.item .emo{font-size:92px;line-height:1.05;display:block}
+.item b{font:700 42px Fredoka;display:block;margin-top:4px}
+.item:nth-child(1){transform:rotate(-6deg) translateY(10px)}
+.item:nth-child(2){transform:rotate(3deg) translateY(-14px)}
+.item:nth-child(3){transform:rotate(-3deg) translateY(12px)}
+/* horario */
+.hora{position:absolute;left:50%;top:1555px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;white-space:nowrap}
+.hora .reloj{width:70px;height:70px;border-radius:50%;background:var(--r);display:grid;place-items:center}
+.hora .reloj svg{width:40px;height:40px}
+.hora span{font:900 58px Montserrat;letter-spacing:-.01em}
+.hora span em{font-style:normal;color:var(--r)}
+.chau{position:absolute;left:60px;right:60px;top:1648px;text-align:center;font:700 60px/0.95 Caveat;color:#333;transform:rotate(-1.5deg)}
+.chau b{color:var(--r)}
+/* conejito asomándose */
+.peek{position:absolute;left:-36px;top:1020px;width:200px;transform:rotate(22deg);opacity:.95}
+</style></head><body><div class="s">
+<div class="rayos"></div>
+<div class="logo"><img src="icono.png"></div>
+<div class="top">
+ <div class="hola">¡Hola, buen domingo!<span class="emo">☀️</span></div>
+ <div class="sub">Hoy está ideal para disfrutar <b>algo rico en Rabbit.</b></div>
+</div>
+<div class="cinta">¡SEGUIMOS CON LA PROMO! <span>✦</span></div>
+<div class="sello"><div class="estrella" id="est"></div><div class="anillo"></div>
+ <div class="num"><div class="p">25<small>%</small></div><div class="off">OFF</div></div></div>
+<div class="efectivo"><span class="emo">💵</span>pagando en efectivo</div>
+<div class="comidas">
+ <div class="item"><span class="emo">🍟</span><b>Papas</b></div>
+ <div class="item"><span class="emo">🍕</span><b>Pizzas</b></div>
+ <div class="item"><span class="emo">🌭</span><b>Panchos</b></div>
+</div>
+<div class="hora"><div class="reloj"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2.6"/><path d="M12 7v5l3.5 2" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></div>
+ <span>De 19:00 a <em>20:30 hs</em></span></div>
+<div class="chau">¡Los esperamos para disfrutar<br>este domingo en <b>Rabbit</b>!</div>
+</div>
+<script>
+// sello con borde ondulado (tipo sol)
+const n=22,pts=[];for(let i=0;i<n*2;i++){const a=i/(n*2)*2*Math.PI,r=i%2?44:50;pts.push(`${50+r*Math.cos(a)}% ${50+r*Math.sin(a)}%`)}
+document.getElementById('est').style.clipPath=`polygon(${pts.join(',')})`;
+</script>
+</body></html>
