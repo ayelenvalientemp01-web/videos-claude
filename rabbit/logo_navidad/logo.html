@@ -1,0 +1,72 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1080px;height:1080px;overflow:hidden;background:#000}
+#c{position:relative;width:1080px;height:1080px;
+ background:radial-gradient(circle at 50% 52%,#1a0606 0%,#0b0202 45%,#000 75%)}
+#logo{position:absolute;left:246px;top:129px;width:583px}
+svg{position:absolute;left:0;top:0}
+</style></head><body><div id="c">
+<svg id="fondo" width="1080" height="1080"></svg>
+<img id="logo" src="icono.png">
+<svg id="frente" width="1080" height="1080">
+ <defs>
+  <radialGradient id="pom" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9e2ee"/></radialGradient>
+  <linearGradient id="gorro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2a2a"/><stop offset="1" stop-color="#c00000"/></linearGradient>
+  <filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="9"/></filter>
+  <filter id="sombra"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".55"/></filter>
+ </defs>
+ <!-- gorrito de Papá Noel sobre la cabeza del conejo -->
+ <g id="hat" filter="url(#sombra)">
+  <path d="M -66 0 C -60 -60 -30 -110 20 -128 C 60 -140 98 -118 112 -78 C 100 -96 76 -104 58 -92 C 40 -78 50 -40 66 0 Z" fill="url(#gorro)" stroke="#000" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M -20 -70 C 0 -100 30 -118 60 -118" stroke="#ff7070" stroke-width="7" fill="none" stroke-linecap="round" opacity=".55"/>
+  <rect x="-80" y="-14" width="160" height="38" rx="19" fill="#fff" stroke="#000" stroke-width="5"/>
+  <path d="M -62 8 q 8 -6 16 0 M -26 10 q 8 -6 16 0 M 12 8 q 8 -6 16 0 M 46 10 q 8 -6 16 0" stroke="#c9d3df" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <circle cx="114" cy="-66" r="24" fill="url(#pom)" stroke="#000" stroke-width="5"/>
+ </g>
+ <g id="luces"></g>
+ <g id="brillos"></g>
+</svg>
+</div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+// sombrero
+const H=window.HAT||{x:700,y:368,r:-12,s:1.68};
+document.getElementById('hat').setAttribute('transform',`translate(${H.x} ${H.y}) rotate(${H.r}) scale(${H.s})`);
+// guirnalda de luces (dos curvas colgantes)
+const L=document.getElementById('luces');
+const colores=['#ff3b30','#ffd54a','#22c55e','#fff4d6'];
+let k=0;
+function curva(x0,y0,x1,y1,sag,n){
+  const pts=[];
+  for(let i=0;i<=200;i++){const t=i/200;pts.push([x0+(x1-x0)*t, y0+(y1-y0)*t+sag*4*t*(1-t)]);}
+  el('path',{d:'M'+pts.map(p=>p.join(' ')).join(' L'),stroke:'#0f5a2a','stroke-width':5,fill:'none','stroke-linecap':'round'},L);
+  for(let i=1;i<n;i++){
+    const t=i/n, x=x0+(x1-x0)*t, y=y0+(y1-y0)*t+sag*4*t*(1-t);
+    const dx=(x1-x0)/200, dy=(y1-y0)/200+sag*4*(1-2*t)/200, ang=Math.atan2(dy,dx)*180/Math.PI;
+    const c=colores[k++%4];
+    const g=el('g',{transform:`translate(${x} ${y}) rotate(${ang})`},L);
+    el('circle',{cx:0,cy:24,r:20,fill:c,opacity:.55,filter:'url(#glow)'},g);
+    el('rect',{x:-7,y:2,width:14,height:12,rx:3,fill:'#1d2a22',stroke:'#000','stroke-width':2},g);
+    el('ellipse',{cx:0,cy:26,rx:10,ry:15,fill:c,stroke:'#000','stroke-width':3},g);
+    el('ellipse',{cx:-3,cy:21,rx:3,ry:5,fill:'#fff',opacity:.75},g);
+  }
+}
+const R=window.ARO||{cx:553,cy:666,r:278,a0:178,a1:38,n:9};
+{const pts=[];for(let i=0;i<=120;i++){const a=(R.a0+(R.a1-R.a0)*i/120)*Math.PI/180;pts.push([R.cx+R.r*Math.cos(a),R.cy+R.r*Math.sin(a)])}
+ el('path',{d:'M'+pts.map(p=>p.join(' ')).join(' L'),stroke:'#0f5a2a','stroke-width':6,fill:'none','stroke-linecap':'round'},L);
+ for(let i=0;i<R.n;i++){const ad=R.a0+(R.a1-R.a0)*(i+.5)/R.n,a=ad*Math.PI/180;
+  const x=R.cx+R.r*Math.cos(a),y=R.cy+R.r*Math.sin(a),c=colores[k++%4];
+  const g=el('g',{transform:`translate(${x} ${y}) rotate(${ad-90}) scale(1.25)`},L);
+  el('circle',{cx:0,cy:24,r:20,fill:c,opacity:.6,filter:'url(#glow)'},g);
+  el('rect',{x:-7,y:2,width:14,height:12,rx:3,fill:'#1d2a22',stroke:'#000','stroke-width':2},g);
+  el('ellipse',{cx:0,cy:26,rx:10,ry:15,fill:c,stroke:'#000','stroke-width':3},g);
+  el('ellipse',{cx:-3,cy:21,rx:3,ry:5,fill:'#fff',opacity:.75},g);}}
+// brillos dorados y nieve suave
+const B=document.getElementById('brillos');
+function estrella(x,y,r,op){el('path',{d:`M${x} ${y-r} Q${x} ${y} ${x+r} ${y} Q${x} ${y} ${x} ${y+r} Q${x} ${y} ${x-r} ${y} Q${x} ${y} ${x} ${y-r}Z`,fill:'#ffd54a',opacity:op},B)}
+(window.ESTRELLAS||[[965,450,26,1],[935,300,13,.8],[200,260,18,.85],[150,600,12,.7],[900,820,22,.9],[960,700,11,.7]]).forEach(s=>estrella(...s));
+const F=document.getElementById('fondo');
+let seed=3;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647}
+for(let i=0;i<110;i++){const x=rnd()*1080,y=rnd()*1080,r=1.5+rnd()*3.5;
+ el('circle',{cx:x,cy:y,r:r,fill:'#fff',opacity:(.15+rnd()*.35).toFixed(2)},F)}
+</script></body></html>
