@@ -183,7 +183,7 @@ def gorro(lienzo, ox, oy):
     g = g.resize((w, h), Image.LANCZOS).rotate(6, resample=Image.BICUBIC)
     sh = Image.new("RGBA", g.size, (60, 0, 10, 0))
     sh.putalpha(g.getchannel("A").filter(ImageFilter.GaussianBlur(16)).point(lambda v: v * 90 // 255))
-    esc = 0.78
+    esc = 1.2
     g = g.resize((int(w * esc), int(h * esc)), Image.LANCZOS)
     sh = sh.resize(g.size, Image.LANCZOS)
     ax, ay = APEX[0] + ox, APEX[1] + oy
@@ -218,6 +218,41 @@ def fondo(N):
     return img
 
 
+def luces(lienzo, casa, ox, oy):
+    """Guirnalda de luces cálidas sobre las dos aguas, debajo de la nieve: cable con curvas
+    entre apoyos y lamparitas con halo."""
+    t = techo(casa)
+    xs = np.arange(casa.shape[1])
+    valido = ~np.isnan(t) & (t < 870)
+    x0, x1 = xs[valido].min() + 70, xs[valido].max() - 70
+    apoyos = np.linspace(x0, x1, 11)
+    def y_cable(x):
+        return t[int(np.clip(x, 0, len(t) - 1))] + 118
+    cable, bombitas = [], []
+    for a, b in zip(apoyos[:-1], apoyos[1:]):
+        for u in np.linspace(0, 1, 30):
+            x = a + (b - a) * u
+            y = y_cable(x) + 34 * math.sin(math.pi * u)     # comba
+            cable.append((x + ox, y + oy))
+        bombitas.append(((a + b) / 2, y_cable((a + b) / 2) + 34))
+    bombitas += [(a, y_cable(a)) for a in apoyos[1:-1]]
+    capa = Image.new("RGBA", lienzo.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(capa)
+    d.line(cable, fill=(60, 20, 30, 230), width=7, joint="curve")
+    colores = [(255, 214, 80), (255, 244, 214), (120, 150, 255), (255, 214, 80), (255, 244, 214)]
+    halo = Image.new("RGBA", lienzo.size, (0, 0, 0, 0))
+    dh = ImageDraw.Draw(halo)
+    for i, (x, y) in enumerate(sorted(bombitas)):
+        c = colores[i % len(colores)]
+        x, y = x + ox, y + oy
+        dh.ellipse([x - 46, y - 30, x + 46, y + 62], fill=c + (150,))
+        d.rounded_rectangle([x - 11, y - 6, x + 11, y + 12], radius=4, fill=(70, 60, 60))
+        d.ellipse([x - 17, y + 6, x + 17, y + 52], fill=c)
+        d.ellipse([x - 8, y + 14, x + 2, y + 30], fill=(255, 255, 255, 200))
+    lienzo.alpha_composite(halo.filter(ImageFilter.GaussianBlur(18)))
+    lienzo.alpha_composite(capa)
+
+
 def armar(L, casa, con_gorro, salida):
     lienzo = Image.new("RGBA", (L.width + 2 * PAD_S, L.height + PAD_T + PAD_B), (0, 0, 0, 0))
     ox, oy = PAD_S, PAD_T
@@ -233,6 +268,7 @@ def armar(L, casa, con_gorro, salida):
     esfera(lienzo, ox, oy, casa)
     nieve(lienzo, casa, ox, oy)
     if con_gorro:
+        luces(lienzo, casa, ox, oy)
         gorro(lienzo, ox, oy)
     d = ImageDraw.Draw(lienzo)
     destello(d, ox + 300, oy + 140, 70, ORO)
