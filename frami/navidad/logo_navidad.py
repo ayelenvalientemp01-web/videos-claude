@@ -29,7 +29,7 @@ FONDO_B = (232, 237, 248)
 # geometría del logo HD (medida sobre logo_frami_hd.png, 2006 x 2498)
 APEX = (993, 2)
 CIRC = (1523, 535, 338)          # centro x, centro y, radio del círculo amarillo
-PAD_T, PAD_S, PAD_B = 560, 260, 120
+PAD_T, PAD_S, PAD_B = 720, 300, 120
 
 
 def mascara_casa(L):
@@ -161,8 +161,10 @@ def gorro(lienzo, ox, oy):
     hacia la izquierda, borde de piel y pompón."""
     s = 3
     w, h = 900, 700
-    cuerpo = (bezier((240, 560), (260, 450), (280, 380), (300, 300)) +   # lado izquierdo
-              bezier((300, 300), (470, 250), (640, 360), (700, 560)))    # lomo hacia la derecha
+    cuerpo = (bezier((240, 560), (250, 480), (270, 400), (300, 330)) +   # lado izquierdo
+              bezier((300, 330), (250, 345), (180, 390), (130, 385)) +   # debajo de la cola
+              bezier((130, 385), (200, 230), (370, 140), (480, 160)) +   # arriba de la cola
+              bezier((480, 160), (610, 190), (680, 380), (700, 560)))    # lomo hacia la derecha
     m = Image.new("L", (w * s, h * s), 0)
     ImageDraw.Draw(m).polygon([(x * s, y * s) for x, y in cuerpo], fill=255)
     # rojo con volumen: más claro a la izquierda, más oscuro a la derecha
@@ -178,12 +180,12 @@ def gorro(lienzo, ox, oy):
     d.rounded_rectangle([200 * s, 515 * s, 740 * s, 640 * s], radius=62 * s, fill=NIEVE_SOMBRA)
     d.rounded_rectangle([200 * s, 510 * s, 740 * s, 622 * s], radius=56 * s, fill=NIEVE)
     # pompón
-    d.ellipse([236 * s, 240 * s, 368 * s, 372 * s], fill=NIEVE_SOMBRA)
-    d.ellipse([236 * s, 234 * s, 362 * s, 360 * s], fill=NIEVE)
+    d.ellipse([62 * s, 324 * s, 202 * s, 464 * s], fill=NIEVE_SOMBRA)
+    d.ellipse([62 * s, 318 * s, 196 * s, 452 * s], fill=NIEVE)
     g = g.resize((w, h), Image.LANCZOS).rotate(6, resample=Image.BICUBIC)
     sh = Image.new("RGBA", g.size, (60, 0, 10, 0))
     sh.putalpha(g.getchannel("A").filter(ImageFilter.GaussianBlur(16)).point(lambda v: v * 90 // 255))
-    esc = 1.2
+    esc = 1.38
     g = g.resize((int(w * esc), int(h * esc)), Image.LANCZOS)
     sh = sh.resize(g.size, Image.LANCZOS)
     ax, ay = APEX[0] + ox, APEX[1] + oy
