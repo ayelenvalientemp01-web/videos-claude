@@ -1,0 +1,82 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;0,700;0,800;0,900;1,900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--r:#ff1a1a;--g:#1fbf4a;--k:#0a0a0a}
+body{background:#000;width:1080px;height:1350px;overflow:hidden;font-family:Montserrat;color:#fff}
+.f{position:relative;width:1080px;height:1350px;overflow:hidden;background:#050505}
+.ph{position:absolute;left:-250px;top:-250px;width:1800px;height:2400px}
+#foto{background:url(foto_pro.jpg) 0 0/100% 100%}
+#cant{background:url(cantante.png) 0 0/100% 100%}
+.velo{position:absolute;inset:0;background:
+ radial-gradient(ellipse 60% 45% at 66% 38%,rgba(0,0,0,0) 0%,rgba(0,0,0,.35) 70%,rgba(0,0,0,.6) 100%),
+ linear-gradient(90deg,rgba(10,0,0,.78) 0%,rgba(10,0,0,.35) 38%,rgba(0,0,0,0) 60%),
+ linear-gradient(180deg,rgba(0,0,0,.75) 0%,rgba(0,0,0,0) 16%)}
+.rojo{position:absolute;inset:0;background:radial-gradient(circle at 12% 55%,rgba(255,26,26,.35),rgba(255,26,26,0) 45%);mix-blend-mode:screen}
+.pie{position:absolute;left:0;right:0;bottom:0;height:760px;background:linear-gradient(0deg,#000 0%,rgba(0,0,0,.97) 62%,rgba(0,0,0,.85) 75%,rgba(0,0,0,.4) 88%,rgba(0,0,0,0) 100%)}
+/* nombre detrás de la cabeza */
+.nombre{position:absolute;left:0;right:0;text-align:center;top:292px;white-space:nowrap;font:900 168px/.84 Montserrat;letter-spacing:-.05em;color:var(--r);text-transform:uppercase;text-shadow:0 10px 40px rgba(0,0,0,.35)}
+.nombre span{display:inline}
+.nombre span+span{color:#fff;margin-left:30px}
+/* ondas de sonido sutiles */
+.ondas{position:absolute;left:0;top:0}
+.top{position:absolute;top:48px;left:62px;right:62px;display:flex;justify-content:space-between;align-items:center}
+.top img{height:84px}
+.vivo{display:flex;align-items:center;gap:12px;font:800 24px Montserrat;letter-spacing:.18em;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.35);padding:12px 22px 12px 18px;border-radius:40px;backdrop-filter:blur(6px)}
+.vivo i{width:14px;height:14px;border-radius:50%;background:var(--r);box-shadow:0 0 0 6px rgba(255,26,26,.3)}
+/* papelito de pedido de canción */
+.pedido{position:absolute;left:54px;top:470px;width:300px;background:#fff8ea;color:#111;border-radius:14px;padding:22px 24px 18px;transform:rotate(-6deg);box-shadow:0 24px 50px rgba(0,0,0,.55)}
+.pedido:before{content:"";position:absolute;top:-16px;left:50%;width:120px;height:34px;margin-left:-60px;background:rgba(255,26,26,.85);transform:rotate(3deg)}
+.pedido h3{font:900 19px Montserrat;letter-spacing:.16em;color:var(--r)}
+.pedido .l{display:flex;align-items:flex-end;gap:12px;height:48px;border-bottom:3px dashed #c9bfae;font:700 38px/1 Caveat;color:#1b1b1b}
+.pedido .l b{font:800 20px Montserrat;color:#9a9083;width:22px}
+.pedido .l.tac{color:#9a9083}
+.pedido .firma{margin-top:10px;font:700 34px Caveat;color:var(--r);text-align:right}
+/* textos inferiores */
+.txt{position:absolute;left:62px;right:62px;bottom:62px}
+.k{font:800 26px Montserrat;letter-spacing:.22em;color:var(--r);text-transform:uppercase}
+h1{font:900 92px/1.04 Montserrat;letter-spacing:-.045em;text-transform:uppercase;margin-top:14px}
+h1 em{font-style:normal;background:var(--r);padding:0 18px 4px;border-radius:14px;display:inline-block;transform:rotate(-3deg);margin-left:6px}
+.sub{margin-top:26px;font:500 31px/1.3 Montserrat;color:#e9e9e9;max-width:880px}
+.sub b{font-weight:800;color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:34px;padding-top:30px;border-top:2px solid rgba(255,255,255,.16)}
+.dia{display:flex;align-items:center;gap:18px;font:900 40px Montserrat;letter-spacing:.02em}
+.dia small{display:block;font:700 22px Montserrat;letter-spacing:.2em;color:#bbb}
+.lugar{text-align:right;font:800 30px Montserrat}
+.lugar small{display:block;font:600 24px Montserrat;color:#bbb;margin-top:4px}
+.nota{position:absolute;font:900 64px Montserrat;color:var(--r)}
+</style></head><body><div class="f">
+<div class="ph" id="foto"></div>
+<div class="velo"></div><div class="rojo"></div>
+<svg class="ondas" width="1080" height="1350"></svg>
+<div class="nombre"><span>PUNCHI</span><span>KUN</span></div>
+<div class="ph" id="cant"></div>
+<div class="pie"></div>
+<div class="top"><img src="logo.png"><div class="vivo"><i></i>EN VIVO</div></div>
+<div class="pedido">
+ <h3>♪ TU PEDIDO</h3>
+ <div class="l"><b>1</b>esa que te gusta</div>
+ <div class="l tac"><b>2</b>__________</div>
+ <div class="l tac"><b>3</b>__________</div>
+ <div class="firma">¡y él la canta! ♪</div>
+</div>
+<div class="txt">
+ <div class="k">SIN REPERTORIO CERRADO</div>
+ <h1>ESTE SÁBADO<br>LA MÚSICA<br>LA ELEGÍS <em>VOS</em></h1>
+ <div class="sub">Pedile <b>tus canciones favoritas</b> y las canta <b>en vivo.</b></div>
+ <div class="row">
+  <div class="dia"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#ff1a1a" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg><div><small>MÚSICA EN VIVO</small>ESTE SÁBADO</div></div>
+  <div class="lugar">Rabbit<small>Lavalle 3288</small></div>
+ </div>
+</div>
+</div>
+<script>
+// ondas de sonido sutiles saliendo del micrófono
+const s=document.querySelector('.ondas'),NS='http://www.w3.org/2000/svg';
+const cx=650,cy=560;
+[90,140,190].forEach((r,i)=>{const p=document.createElementNS(NS,'path');
+ const a0=-150*Math.PI/180,a1=-100*Math.PI/180;
+ p.setAttribute('d',`M${cx+r*Math.cos(a0)} ${cy+r*Math.sin(a0)} A${r} ${r} 0 0 1 ${cx+r*Math.cos(a1)} ${cy+r*Math.sin(a1)}`);
+ p.setAttribute('stroke','#ff1a1a');p.setAttribute('stroke-width',7-i*1.5);p.setAttribute('fill','none');p.setAttribute('stroke-linecap','round');p.setAttribute('opacity',.0);s.appendChild(p)});
+</script>
+</body></html>
