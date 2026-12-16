@@ -232,12 +232,14 @@ def cuadro(base_fondo, f, W, H, t, L):
         capa = img.copy()
         vidrio(capa, (x0, y0, x0 + pw, y0 + ph), ph // 2)
         d = ImageDraw.Draw(capa)
-        d.text((x0 + 48 * k, y0 + ph / 2), "MAÑANA", font=f("SemiBold", 30 * k), fill=CELESTE,
-               anchor="lm")
-        d.text((x0 + 210 * k, y0 + ph / 2), "9 a 12 hs", font=f("ExtraBold", 54 * k), fill=BLANCO,
-               anchor="lm")
-        ch = pildora(f, "Se mantiene", 24 * k, (255, 255, 255, 0), BLANCO, borde=(255, 255, 255, 170))
-        capa.alpha_composite(ch, (int(x0 + pw - 40 * k - ch.width), int(y0 + ph / 2 - ch.height / 2)))
+        # "POR LA MAÑANA  de 9:00 hs a 12:00 hs", centrado en la píldora
+        f1, f2 = f("SemiBold", 30 * k), f("ExtraBold", 44 * k)
+        t1, t2 = "POR LA MAÑANA", "de 9:00 hs a 12:00 hs"
+        sep = 24 * k
+        tw = f1.getlength(t1) + sep + f2.getlength(t2)
+        xi = x0 + (pw - tw) / 2
+        d.text((xi, y0 + ph / 2), t1, font=f1, fill=CELESTE, anchor="lm")
+        d.text((xi + f1.getlength(t1) + sep, y0 + ph / 2), t2, font=f2, fill=BLANCO, anchor="lm")
         img = Image.blend(img, capa, u)
 
     # contacto
