@@ -17,9 +17,11 @@ a=np.clip((a-0.5)*1.08+0.5+0.01,0,1)
 a[...,0]*=1.03; a[...,2]*=0.96
 g=Image.fromarray((np.clip(a,0,1)*255).astype(np.uint8))
 g=ImageEnhance.Color(g).enhance(0.92)
-fondo=g.filter(ImageFilter.GaussianBlur(7))
-fondo=ImageEnhance.Brightness(fondo).enhance(0.72)
-out=Image.composite(g,fondo,Image.fromarray((np.clip(ma*1.4,0,1)*255).astype(np.uint8)))
+fondo=g.filter(ImageFilter.GaussianBlur(5))
+fondo=ImageEnhance.Brightness(fondo).enhance(0.75)
+# historia: ambos músicos nítidos (cantante + baterista)
+ambos=np.array(m.filter(ImageFilter.GaussianBlur(4))).astype(np.float32)/255
+out=Image.composite(g,fondo,Image.fromarray((np.clip(ambos*1.4,0,1)*255).astype(np.uint8)))
 out.save('foto_pro.jpg',quality=95)
 # capa recortada (solo cantante) para el efecto de profundidad con el nombre
 rgba=out.convert('RGBA'); rgba.putalpha(Image.fromarray((ma*255).astype(np.uint8))); rgba.save('cantante.png')
