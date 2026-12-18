@@ -2,55 +2,34 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--r:#ff1a1a;--g:#1fbf4a}
-html,body{width:1080px;height:1920px;overflow:hidden;background:#0b0303}
-.f{position:relative;width:1080px;height:1920px;overflow:hidden;color:#fff;font-family:Montserrat;
- background:radial-gradient(ellipse 70% 40% at 50% 58%,#3a0a08 0%,#1a0504 55%,#0b0303 100%)}
+:root{--r:#ff1a1a}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+.f{position:relative;width:1080px;height:1920px;overflow:hidden;color:#fff;font-family:Montserrat;background:url(fondo.jpg) 0 0/1080px 1920px}
 svg.fx{position:absolute;left:0;top:0}
-.t1{position:absolute;top:262px;left:0;right:0;text-align:center;font:italic 700 136px/1 'Playfair Display';letter-spacing:-.01em;text-shadow:0 8px 30px rgba(0,0,0,.5)}
-.t2{position:absolute;top:418px;left:0;right:0;text-align:center;font:800 40px Montserrat;letter-spacing:.16em;text-transform:uppercase;color:#f3e9e2}
-.pill{position:absolute;top:484px;left:50%;transform:translateX(-50%) rotate(-2deg);background:var(--r);border-radius:60px;padding:12px 40px 14px 36px;display:flex;align-items:center;gap:18px;box-shadow:0 14px 34px rgba(255,26,26,.35)}
-.pill span{font:italic 600 54px 'Playfair Display'}
-.pill img{height:66px}
-.card{position:absolute;left:150px;top:690px;width:780px;height:963px;border-radius:26px;border:14px solid #fff8ee;
- background:url(arbolito.jpg) -10px -80px/820px auto no-repeat;transform:rotate(-1.5deg);box-shadow:0 40px 80px rgba(0,0,0,.65);filter:brightness(1.04) saturate(1.08) contrast(1.03)}
-.t3{position:absolute;top:1688px;left:60px;right:60px;text-align:center;font:italic 600 52px/1.22 'Playfair Display';color:#fff}
+.txt{position:absolute;left:66px;top:262px;width:470px;text-shadow:0 4px 24px rgba(0,0,0,.75),0 1px 3px rgba(0,0,0,.6)}
+.t1{font:italic 700 112px/.95 'Playfair Display';letter-spacing:-.01em}
+.t2{margin-top:22px;font:800 34px/1.25 Montserrat;letter-spacing:.14em;text-transform:uppercase;color:#f6ece4}
+.pill{display:inline-flex;align-items:center;gap:14px;margin-top:22px;background:var(--r);border-radius:60px;padding:10px 32px 12px 28px;transform:rotate(-3deg);box-shadow:0 12px 30px rgba(0,0,0,.45);text-shadow:none}
+.pill span{font:italic 600 46px 'Playfair Display'}
+.pill img{height:56px}
+.t3{position:absolute;left:60px;right:60px;top:1636px;text-align:center;font:italic 600 50px/1.22 'Playfair Display';text-shadow:0 4px 20px rgba(0,0,0,.8)}
 .t3 b{font-weight:700;color:#ffd36a}
 </style></head><body><div class="f">
-<svg class="fx" id="fondo" width="1080" height="1920"></svg>
-<div class="t1">La Navidad</div>
-<div class="t2">ya se empieza a vivir</div>
-<div class="pill"><span>en</span><img src="logo_blanco.png"></div>
-<div class="card"></div>
-<svg class="fx" id="frente" width="1080" height="1920">
- <defs><filter id="glow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="9"/></filter></defs>
- <g id="luces"></g><g id="brillos"></g>
-</svg>
+<svg class="fx" width="1080" height="1920" id="b"></svg>
+<div class="txt">
+ <div class="t1">La Navidad</div>
+ <div class="t2">ya se empieza<br>a vivir</div>
+ <div class="pill"><span>en</span><img src="logo_blanco.png"></div>
+</div>
 <div class="t3">Y tenemos una <b>visita muy especial</b><br>para estos días... 🎅✨</div>
 </div>
 <script>
-const NS='http://www.w3.org/2000/svg';
-function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
-// guirnalda de luces cálidas colgando sobre la foto
-const L=document.getElementById('luces');const col=['#ffcf5a','#ff3b30','#fff1c9','#2fd36a'];let k=0;
-function curva(x0,y0,x1,y1,sag,n){
- const P=t=>[x0+(x1-x0)*t,y0+(y1-y0)*t+sag*4*t*(1-t)];
- const pts=[];for(let i=0;i<=120;i++)pts.push(P(i/120));
- el('path',{d:'M'+pts.map(p=>p.join(' ')).join(' L'),stroke:'#0e3d20','stroke-width':4,fill:'none'},L);
- for(let i=1;i<n;i++){const t=i/n,[x,y]=P(t);const dy=(y1-y0)+sag*4*(1-2*t),ang=Math.atan2(dy,x1-x0)*180/Math.PI;const c=col[k++%4];
-  const g=el('g',{transform:`translate(${x} ${y}) rotate(${ang})`},L);
-  el('circle',{cx:0,cy:22,r:22,fill:c,opacity:.55,filter:'url(#glow)'},g);
-  el('rect',{x:-6,y:2,width:12,height:10,rx:3,fill:'#1d2a22'},g);
-  el('ellipse',{cx:0,cy:23,rx:9,ry:13,fill:c},g);
-  el('ellipse',{cx:-3,cy:19,rx:2.5,ry:4.5,fill:'#fff',opacity:.8},g);}
-}
-curva(-20,620,540,640,55,7);curva(540,640,1100,615,55,7);
-// destellos dorados
-const B=document.getElementById('brillos');
-function est(x,y,r,o){el('path',{d:`M${x} ${y-r} Q${x} ${y} ${x+r} ${y} Q${x} ${y} ${x} ${y+r} Q${x} ${y} ${x-r} ${y} Q${x} ${y} ${x} ${y-r}Z`,fill:'#ffd36a',opacity:o},B)}
-[[150,330,26,1],[935,300,18,.9],[985,420,10,.7],[95,470,12,.75],[110,1300,16,.8],[975,1150,22,.95],[960,1560,12,.7]].forEach(s=>est(...s));
-// bokeh y nieve sutil
-const F=document.getElementById('fondo');let seed=9;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
-for(let i=0;i<26;i++)el('circle',{cx:rnd()*1080,cy:rnd()*1920,r:10+rnd()*34,fill:['#ff3b30','#ffcf5a','#fff1c9'][i%3],opacity:(.05+rnd()*.08).toFixed(2)},F);
-for(let i=0;i<90;i++)el('circle',{cx:rnd()*1080,cy:rnd()*1920,r:1.5+rnd()*3,fill:'#fff',opacity:(.15+rnd()*.35).toFixed(2)},F);
+const NS='http://www.w3.org/2000/svg',B=document.getElementById('b');
+function el(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);B.appendChild(e);return e}
+el('defs',{}).innerHTML='<filter id="gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>';
+function est(x,y,r,o){const d=`M${x} ${y-r} Q${x} ${y} ${x+r} ${y} Q${x} ${y} ${x} ${y+r} Q${x} ${y} ${x-r} ${y} Q${x} ${y} ${x} ${y-r}Z`;
+ el('path',{d,fill:'#ffd36a',opacity:o*.7,filter:'url(#gl)'});el('path',{d,fill:'#fff3c4',opacity:o})}
+[[640,470,24,1],[655,590,12,.85],[420,640,11,.75],[700,880,13,.8],[360,1000,10,.7],[760,1150,18,.85],[930,1580,12,.6],[140,1560,10,.6]].forEach(s=>est(...s));
+let seed=5;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+for(let i=0;i<60;i++)el('circle',{cx:rnd()*1080,cy:rnd()*1920,r:1.5+rnd()*2.8,fill:'#fff',opacity:(.12+rnd()*.3).toFixed(2)});
 </script></body></html>
