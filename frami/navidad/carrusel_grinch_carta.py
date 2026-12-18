@@ -35,11 +35,11 @@ def a_img(a):
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 
 
-def recorte(foto):
+def recorte(foto, sat_min=55):
     """Alfa de la mano + sobre: todo lo que no es el fondo violeta (ni el escudo)."""
     hsv = cv2.cvtColor(foto, cv2.COLOR_RGB2HSV)
     Hh, S, V = [hsv[..., i].astype(int) for i in range(3)]
-    fondo = ((Hh >= 108) & (Hh <= 150) & (S > 55)).astype(np.uint8) * 255
+    fondo = ((Hh >= 104) & (Hh <= 155) & (S > sat_min)).astype(np.uint8) * 255
     fondo = cv2.morphologyEx(fondo, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
     # quedarse con la figura conectada más grande (descarta motas)
     fg = cv2.bitwise_not(fondo)
@@ -121,17 +121,27 @@ def texto_tarjeta(fd, tam_foto):
     return capa
 
 
-def fondo_rojo(ref):
-    """Fondo rojo de la placa 1: gradiente vertical con sus colores arriba/abajo + viñeta."""
-    r = np.asarray(ref.convert("RGB"), np.float32)
-    arriba = r[20:120, 20:300].reshape(-1, 3).mean(0)
-    abajo = r[1250:1330, 300:700].reshape(-1, 3).mean(0)
+ARRIBA, ABAJO = (158, 43, 36), (150, 40, 34)       # rojo del fondo (igual en las 2 placas)
+
+
+def fondo_frami():
+    """Fondo rojo común a las dos placas: gradiente suave, viñeta y la casita de FRAMI grande y
+    translúcida detrás (en el lugar del escudo de la referencia)."""
     t = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]
-    bg = arriba * (1 - t) + abajo * t
+    bg = np.array(ARRIBA, np.float32) * (1 - t) + np.array(ABAJO, np.float32) * t
     bg = np.broadcast_to(bg, (H, W, 3)).copy()
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     v = np.clip(((xx / W - 0.45) ** 2 + (yy / H - 0.45) ** 2) * 0.5, 0, 0.18)
-    return bg * (1 - v[..., None]) + bg * 1.06 * 0 * v[..., None]
+    img = a_img(bg * (1 - v[..., None])).convert("RGBA")
+    L = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(L)
+    cx, top, w, hombro, base = W / 2, 150, 760, 520, 1120
+    casa = [(cx, top), (cx + w / 2, hombro), (cx + w / 2, base), (cx + 110, base), (cx, base + 120),
+            (cx - 110, base), (cx - w / 2, base), (cx - w / 2, hombro)]
+    d.polygon(casa, fill=(255, 255, 255, 12))
+    d.line(casa + [casa[0]], fill=(255, 255, 255, 40), width=26, joint="curve")
+    img.alpha_composite(L.filter(ImageFilter.GaussianBlur(1.2)))
+    return img
 
 
 def main():
@@ -150,9 +160,7 @@ def main():
     fig = a_img(a).resize((fw, fh), Image.LANCZOS)
     al = a_img(alfa * 255).resize((fw, fh), Image.LANCZOS)
     dx, dy = W - fw, H - fh
-    ref = Image.open(f"{salida}/frami_navidad_grinch_1.png")
-    bg = fondo_rojo(ref)
-    img = a_img(bg).convert("RGBA")
+    img = fondo_frami()
     # sombra suave de la figura sobre el fondo
     sh = Image.new("RGBA", (W, H), (40, 0, 5, 0))
     m = Image.new("L", (W, H), 0)
