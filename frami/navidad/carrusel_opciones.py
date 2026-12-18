@@ -544,9 +544,23 @@ def opcion_b1(f, salida):
     escribiendo(img, y)
     caja_texto(img, f)
     d = ImageDraw.Draw(img)
-    flecha(d, f, W - 150, 1255, color=(255, 230, 230))
-    d.text(k(110, 1255), "Mi chat con Papá Noel", font=f("SemiBold", 30), fill=BLANCO, anchor="lm")
     salvar(img, f"{salida}/frami_navidad_B_chat_1.png")
+
+
+FOTO_PERFIL = "entrega/frami_navidad_B_gorro.png"
+
+
+def foto_perfil(img, cx, cy, r):
+    """Foto de perfil navideña de FRAMI recortada en círculo, con aro blanco."""
+    lado = int(2 * r * K)
+    foto = Image.open(FOTO_PERFIL).convert("RGBA").crop((90, 110, 990, 1010))
+    foto = foto.resize((lado, lado), Image.LANCZOS)
+    m = Image.new("L", (lado * 4, lado * 4), 0)
+    ImageDraw.Draw(m).ellipse((0, 0, lado * 4 - 1, lado * 4 - 1), fill=255)
+    foto.putalpha(m.resize((lado, lado), Image.LANCZOS))
+    d = ImageDraw.Draw(img)
+    d.ellipse(k(cx - r - 4, cy - r - 4, cx + r + 4, cy + r + 4), fill=BLANCO)
+    img.alpha_composite(foto, (int((cx - r) * K), int((cy - r) * K)))
 
 
 def tarjeta_contacto(img, f, y):
@@ -558,9 +572,8 @@ def tarjeta_contacto(img, f, y):
     d = ImageDraw.Draw(img)
     d.rounded_rectangle(k(bx, y, bx + bw, y + bh), radius=30 * K, fill=AZUL)
     d.rounded_rectangle(k(bx + 16, y + 16, bx + bw - 16, y + 160), radius=22 * K, fill=(32, 36, 120))
-    cx, cy, r = bx + 86, y + 88, 46
-    d.ellipse(k(cx - r, cy - r, cx + r, cy + r), fill=ROJO)
-    d.text(k(cx, cy + 2), "F", font=f("ExtraBold", 50), fill=BLANCO, anchor="mm")
+    foto_perfil(img, bx + 86, y + 88, 52)
+    d = ImageDraw.Draw(img)
     d.text(k(bx + 156, y + 72), "FRAMI Seguros", font=f("Bold", 36), fill=BLANCO, anchor="ls")
     d.text(k(bx + 156, y + 110), "Productores Asesores", font=f("Regular", 24), fill=CELESTE,
            anchor="ls")
