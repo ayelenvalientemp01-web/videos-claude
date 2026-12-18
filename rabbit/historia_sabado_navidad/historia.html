@@ -1,0 +1,55 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--r:#ff1a1a;--g:#1fbf4a}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+.f{position:relative;width:1080px;height:1920px;overflow:hidden;color:#fff;font-family:Montserrat;background:url(fondo.jpg) 0 0/1080px 1920px}
+svg.fx{position:absolute;left:0;top:0}
+.top{position:absolute;top:300px;left:0;right:0;text-align:center;text-shadow:0 6px 30px rgba(0,0,0,.7)}
+.k{display:inline-block;background:var(--r);font:900 40px Montserrat;letter-spacing:.16em;padding:12px 30px 12px 36px;border-radius:12px;transform:rotate(-2deg);text-shadow:none;box-shadow:0 12px 30px rgba(255,26,26,.3)}
+.t1{margin-top:18px;font:italic 700 168px/1 'Playfair Display';letter-spacing:-.01em}
+.t2{margin-top:14px;display:flex;justify-content:center;align-items:center;gap:22px;font:800 46px Montserrat;letter-spacing:.12em;text-transform:uppercase}
+.t2 img{height:74px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.6))}
+.items{position:absolute;top:1372px;left:50px;right:50px;display:flex;justify-content:space-between}
+.it{width:310px;background:rgba(14,6,6,.62);border:2px solid rgba(255,255,255,.16);border-radius:30px;padding:26px 14px 24px;text-align:center;backdrop-filter:blur(8px)}
+.ic{width:104px;height:104px;margin:0 auto 16px;border-radius:50%;background:var(--r);display:grid;place-items:center;box-shadow:0 10px 26px rgba(255,26,26,.35)}
+.it b{display:block;font:800 31px/1.15 Montserrat}
+.it span{display:block;font:600 25px/1.2 Montserrat;color:#e2d8d2;margin-top:4px}
+.fin{position:absolute;top:1668px;left:0;right:0;text-align:center;font:italic 700 74px 'Playfair Display';text-shadow:0 4px 20px rgba(0,0,0,.8)}
+.fin:before,.fin:after{content:"";display:inline-block;width:60px;height:8px;border-radius:4px;vertical-align:middle;margin:0 24px 8px}
+.fin:before{background:var(--g)}.fin:after{background:var(--r)}
+</style></head><body><div class="f">
+<svg class="fx" id="s" width="1080" height="1920"></svg>
+<div class="top">
+ <div class="k">ESTE SÁBADO</div>
+ <div class="t1">la Navidad</div>
+ <div class="t2">se vive en <img src="logo_blanco.png"></div>
+</div>
+<div class="items">
+ <div class="it"><div class="ic"><svg width="60" height="60" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="#fff"/><circle cx="17.5" cy="16" r="3" fill="#fff"/></svg></div><b>Música<br>en vivo</b></div>
+ <div class="it"><div class="ic"><svg width="70" height="62" viewBox="-90 -150 230 190"><path d="M -66 0 C -60 -60 -30 -110 20 -128 C 60 -140 98 -118 112 -78 C 100 -96 76 -104 58 -92 C 40 -78 50 -40 66 0 Z" fill="#fff" opacity=".95"/><rect x="-80" y="-14" width="160" height="38" rx="19" fill="#fff"/><path d="M -66 0 C -60 -60 -30 -110 20 -128 C 60 -140 98 -118 112 -78 C 100 -96 76 -104 58 -92 C 40 -78 50 -40 66 0 Z" fill="#b80000"/><circle cx="114" cy="-66" r="24" fill="#fff"/></svg></div><b>Visita de<br>Papá Noel</b></div>
+ <div class="it"><div class="ic"><svg width="58" height="58" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.5 5c2 0 3.4 1.1 4.2 2.4h2.6C14.1 6.1 15.5 5 17.5 5 21 5 23 8.6 21.6 11.8 19.5 16.4 12 21 12 21z" fill="#fff"/></svg></div><b>Para disfrutar<br>en familia</b></div>
+</div>
+<div class="fin">¡Los esperamos!</div>
+</div>
+<script>
+const NS='http://www.w3.org/2000/svg',B=document.getElementById('s');
+function el(t,a,p=B){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+el('defs',{}).innerHTML='<filter id="gl" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="9"/></filter><filter id="gl2" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>';
+// guirnalda de luces arriba
+const col=['#ffcf5a','#ff3b30','#fff1c9','#2fd36a'];let k=0;
+function curva(x0,y0,x1,y1,sag,n){const P=t=>[x0+(x1-x0)*t,y0+(y1-y0)*t+sag*4*t*(1-t)];const pts=[];for(let i=0;i<=120;i++)pts.push(P(i/120));
+ el('path',{d:'M'+pts.map(p=>p.join(' ')).join(' L'),stroke:'#0e3d20','stroke-width':4,fill:'none'});
+ for(let i=1;i<n;i++){const t=i/n,[x,y]=P(t);const ang=Math.atan2((y1-y0)+sag*4*(1-2*t),x1-x0)*180/Math.PI;const c=col[k++%4];
+  const g=el('g',{transform:`translate(${x} ${y}) rotate(${ang})`});
+  el('circle',{cx:0,cy:22,r:22,fill:c,opacity:.55,filter:'url(#gl)'},g);el('rect',{x:-6,y:2,width:12,height:10,rx:3,fill:'#1d2a22'},g);
+  el('ellipse',{cx:0,cy:23,rx:9,ry:13,fill:c},g);el('ellipse',{cx:-3,cy:19,rx:2.5,ry:4.5,fill:'#fff',opacity:.8},g);}}
+curva(-20,150,360,175,70,5);curva(360,175,720,175,70,5);curva(720,175,1100,150,70,5);
+// destellos y nieve
+function est(x,y,r,o){const d=`M${x} ${y-r} Q${x} ${y} ${x+r} ${y} Q${x} ${y} ${x} ${y+r} Q${x} ${y} ${x-r} ${y} Q${x} ${y} ${x} ${y-r}Z`;
+ el('path',{d,fill:'#ffd36a',opacity:o*.7,filter:'url(#gl2)'});el('path',{d,fill:'#fff3c4',opacity:o})}
+[[150,470,26,1],[940,420,18,.9],[990,560,10,.7],[100,640,12,.75],[960,760,22,.95],[80,1300,12,.6],[1000,1290,14,.7]].forEach(s=>est(...s));
+let seed=3;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+for(let i=0;i<90;i++)el('circle',{cx:rnd()*1080,cy:rnd()*1920,r:1.5+rnd()*3.5,fill:'#fff',opacity:(.15+rnd()*.4).toFixed(2)});
+</script></body></html>
