@@ -1,33 +1,27 @@
-"""Carrusel navideño de FRAMI (2 placas 1080x1350): "Carta a Papá Noel".
+"""Carrusel navideño de FRAMI (2 placas 1080x1350): "Carta a Papá Noel", versión moderna.
 
-Idea propia (inspirada en el formato de carrusel con giro hacia el seguro, sin personajes
-con derechos): placa 1, una carta con la lista de deseos tildada; placa 2, el regalo con la
-tarjeta "Para: tu familia · De: FRAMI" y el llamado a consultar. Paleta de FRAMI y la esfera
-dorada del logo navideño.
+Diseño editorial y limpio: fondo azul con una sola luz cálida, títulos grandes alineados a
+la izquierda (Playfair Display itálica + Poppins), la lista de deseos en tarjetas con tildes
+amarillas y un único elemento decorativo: la esfera dorada del logo navideño.
+Placa 1: la carta. Placa 2: la respuesta (regalo "Para: tu familia · De: FRAMI" + contacto).
 
 Uso: python3 carrusel_navidad.py <dir_fuentes> <dir_salida>
-(dir_fuentes: Poppins-*.ttf y DancingScript-Bold.ttf)
+(dir_fuentes: Poppins-*.ttf y PlayfairDisplay-ExtraBoldItalic.ttf)
 """
-import math
 import sys
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H = 1080, 1350
-AZUL = (8, 8, 96)
-AZUL_2 = (34, 46, 150)
-ROJO = (222, 10, 48)
-ROJO_OSC = (150, 0, 30)
-AMARILLO = (245, 196, 0)
-ORO = (226, 178, 60)
-ORO_CLARO = (255, 232, 160)
-ORO_OSC = (150, 108, 20)
+K = 2                                  # supermuestreo
+AZUL = (10, 12, 82)
+AZUL_2 = (30, 40, 140)
+ROJO = (226, 12, 52)
+AMARILLO = (247, 200, 30)
 BLANCO = (255, 255, 255)
-PAPEL = (251, 247, 237)
-TINTA = (20, 26, 90)
-CELESTE = (190, 205, 255)
-SS = 2
+CELESTE = (176, 190, 240)
+M = 96                                 # margen izquierdo
 
 
 class F:
@@ -35,217 +29,169 @@ class F:
         self.d, self.c = d, {}
 
     def __call__(self, nombre, tam):
-        k = (nombre, int(tam))
+        k = (nombre, int(tam * K))
         if k not in self.c:
-            archivo = "DancingScript-Bold.ttf" if nombre == "Script" else f"Poppins-{nombre}.ttf"
-            self.c[k] = ImageFont.truetype(f"{self.d}/{archivo}", int(tam))
+            archivo = ("PlayfairDisplay-ExtraBoldItalic.ttf" if nombre == "Serif"
+                       else f"Poppins-{nombre}.ttf")
+            self.c[k] = ImageFont.truetype(f"{self.d}/{archivo}", int(tam * K))
         return self.c[k]
 
 
-def sombra(capa, radio=18, alfa=150, offset=(0, 16)):
-    pad = radio * 3
-    out = Image.new("RGBA", (capa.width + 2 * pad, capa.height + 2 * pad), (0, 0, 0, 0))
-    s = Image.new("RGBA", capa.size, (0, 0, 30, 0))
-    s.putalpha(capa.getchannel("A").point(lambda v: v * alfa // 255))
-    out.alpha_composite(s, (pad + offset[0], pad + offset[1]))
-    out = out.filter(ImageFilter.GaussianBlur(radio))
-    out.alpha_composite(capa, (pad, pad))
-    return out
+def k(*v):
+    return [x * K for x in v]
 
 
-def centrar(base, capa, cx, cy):
-    base.alpha_composite(capa, (int(cx - capa.width / 2), int(cy - capa.height / 2)))
+YY, XX = np.mgrid[0:H * K, 0:W * K].astype(np.float32)
 
 
-# ----------------------------------------------------------------- fondo
-def fondo(semilla):
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    r = np.sqrt(((xx - W * 0.5) / W) ** 2 + ((yy - H * 0.42) / H) ** 2)
-    k = np.clip(r / 0.75, 0, 1)[..., None]
-    base = np.array(AZUL_2, np.float32) * (1 - k) + np.array(AZUL, np.float32) * k
-    img = Image.fromarray(base.astype(np.uint8)).convert("RGBA")
-    # la casita de FRAMI como marca de agua (contorno)
-    c = Image.new("RGBA", (W * SS, H * SS), (0, 0, 0, 0))
-    d = ImageDraw.Draw(c)
-    cx, top, w, h = W / 2, 250, 760, 900
-    casa = [(cx, top), (cx + w / 2, top + w / 2 * 0.85), (cx + w / 2, top + h),
-            (cx - w / 2, top + h), (cx - w / 2, top + w / 2 * 0.85)]
-    d.line([(x * SS, y * SS) for x, y in casa + [casa[0]]], fill=(255, 255, 255, 26),
-           width=14 * SS, joint="curve")
-    img.alpha_composite(c.resize((W, H), Image.LANCZOS))
-    # nieve suave
+def fondo(luz_x, luz_y):
+    t = YY / (H * K)
+    base = np.array(AZUL_2, np.float32) * (1 - t[..., None]) * 0.35 + \
+        np.array(AZUL, np.float32) * (0.65 + 0.35 * t[..., None])
+    g = np.exp(-(((XX - luz_x * K) / (W * K * 0.55)) ** 2 + ((YY - luz_y * K) / (H * K * 0.4)) ** 2))
+    base = base + (np.array((255, 170, 70), np.float32) - base) * (g * 0.16)[..., None]
+    return Image.fromarray(np.clip(base, 0, 255).astype(np.uint8)).convert("RGBA")
+
+
+def esfera(img, cx, cy, r):
+    """Esfera dorada grande con brillo y capuchón, colgando de un hilo fino."""
     d = ImageDraw.Draw(img)
-    rng = np.random.default_rng(semilla)
-    for _ in range(110):
-        x, y = rng.uniform(0, W), rng.uniform(0, H)
-        rr = rng.uniform(2, 6.5)
-        d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=(255, 255, 255, int(rng.uniform(40, 140))))
-    return img
-
-
-def esfera(img, cx, cy, r, hilo_desde=0):
-    """Esfera navideña dorada colgando de un hilo (la del logo navideño)."""
-    d = ImageDraw.Draw(img)
-    d.line([(cx, hilo_desde), (cx, cy - r - 34)], fill=ORO_CLARO + (200,), width=3)
-    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    dist = np.sqrt((xx - (cx - r * 0.35)) ** 2 + (yy - (cy - r * 0.4)) ** 2) / (r * 2.1)
+    d.line(k(cx, 0, cx, cy - r - 70), fill=(255, 226, 150, 210), width=int(3 * K))
+    dist = np.sqrt((XX - (cx - r * 0.35) * K) ** 2 + (YY - (cy - r * 0.42) * K) ** 2) / (r * 2.1 * K)
     kk = np.clip(dist, 0, 1)[..., None]
-    col = np.array((255, 225, 120), np.float32) * (1 - kk) + np.array((176, 120, 0), np.float32) * kk
-    m = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(m).ellipse([cx - r, cy - r, cx + r, cy + r], fill=255)
+    col = np.array((255, 228, 130), np.float32) * (1 - kk) + np.array((160, 104, 0), np.float32) * kk
+    m = Image.new("L", img.size, 0)
+    ImageDraw.Draw(m).ellipse(k(cx - r, cy - r, cx + r, cy + r), fill=255)
     bola = Image.fromarray(col.astype(np.uint8)).convert("RGBA")
     bola.putalpha(m)
-    img.alpha_composite(sombra(bola, 16, 110, (0, 12)).crop((54, 54, 54 + W, 54 + H)))
-    b = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(b).ellipse([cx - r * 0.62, cy - r * 0.7, cx - r * 0.1, cy - r * 0.25], fill=170)
-    brillo = Image.new("RGBA", (W, H), (255, 255, 255, 0))
-    brillo.putalpha(b.filter(ImageFilter.GaussianBlur(10)))
+    sh = Image.new("RGBA", img.size, (0, 0, 20, 0))
+    sh.putalpha(m.filter(ImageFilter.GaussianBlur(30 * K)).point(lambda v: v * 120 // 255))
+    img.alpha_composite(sh, (0, int(24 * K)))
+    img.alpha_composite(bola)
+    b = Image.new("L", img.size, 0)
+    ImageDraw.Draw(b).ellipse(k(cx - r * 0.62, cy - r * 0.72, cx - r * 0.1, cy - r * 0.26), fill=165)
+    brillo = Image.new("RGBA", img.size, (255, 255, 255, 0))
+    brillo.putalpha(b.filter(ImageFilter.GaussianBlur(14 * K)))
     img.alpha_composite(brillo)
     d = ImageDraw.Draw(img)
-    d.rounded_rectangle([cx - r * 0.24, cy - r - 30, cx + r * 0.24, cy - r + 4], radius=6, fill=ORO)
-    for i in range(1, 4):
-        x = cx - r * 0.24 + r * 0.48 * i / 4
-        d.line([(x, cy - r - 26), (x, cy - r)], fill=ORO_OSC, width=3)
-    d.ellipse([cx - 12, cy - r - 52, cx + 12, cy - r - 28], outline=ORO_CLARO, width=4)
+    d.rounded_rectangle(k(cx - r * 0.22, cy - r - 40, cx + r * 0.22, cy - r + 6), radius=8 * K,
+                        fill=(214, 166, 50))
+    d.ellipse(k(cx - 14, cy - r - 72, cx + 14, cy - r - 44), outline=(255, 226, 150), width=int(5 * K))
 
 
-def destello(d, x, y, r, color=AMARILLO):
-    p = [(x, y - r), (x + r * 0.18, y - r * 0.18), (x + r, y), (x + r * 0.18, y + r * 0.18),
-         (x, y + r), (x - r * 0.18, y + r * 0.18), (x - r, y), (x - r * 0.18, y - r * 0.18)]
-    d.polygon(p, fill=color)
+def etiqueta(d, f, x, y, t, color=AMARILLO):
+    d.line(k(x, y, x + 44, y), fill=color, width=int(3 * K))
+    fn = f("SemiBold", 26)
+    xx = x + 60
+    for c in t:                         # espaciado entre letras
+        d.text(k(xx, y), c, font=fn, fill=color, anchor="lm")
+        xx += fn.getlength(c) / K + 3.5
 
 
-def pildora(f, t, tam, relleno, color):
-    fn = f("Bold", tam)
-    w, h = int(fn.getlength(t)) + 70, int(tam * 2.1)
-    im = Image.new("RGBA", (w * 3, h * 3), (0, 0, 0, 0))
-    ImageDraw.Draw(im).rounded_rectangle([0, 0, w * 3 - 1, h * 3 - 1], radius=h * 3 // 2, fill=relleno)
-    im = im.resize((w, h), Image.LANCZOS)
-    ImageDraw.Draw(im).text((w / 2, h / 2), t, font=fn, fill=color, anchor="mm")
-    return im
-
-
-# ----------------------------------------------------------------- placa 1: la carta
-def carta(f):
-    w, h = 790, 880
-    im = Image.new("RGBA", (w, h), PAPEL + (255,))
-    d = ImageDraw.Draw(im)
-    # renglones y margen
-    for y in range(190, h - 40, 62):
-        d.line([(40, y), (w - 40, y)], fill=(190, 205, 235), width=2)
-    d.line([(108, 30), (108, h - 30)], fill=(240, 150, 160), width=2)
-    # encabezado y texto
-    d.text((130, 120), "Querido Papá Noel:", font=f("Script", 78), fill=TINTA, anchor="ls")
-    d.text((130, 238), "Este año no te pido mucho…", font=f("Medium", 34), fill=TINTA, anchor="ls")
-    deseos = ["Que mi familia esté protegida", "Viajar tranquilo en las fiestas",
-              "Que ningún imprevisto me", "arruine el año"]
-    y = 362
-    for i, t in enumerate(deseos):
-        if i != 3:
-            d.rounded_rectangle([130, y - 36, 168, y + 2], radius=6, outline=TINTA, width=3)
-            d.line([(136, y - 18), (148, y - 4), (178, y - 46)], fill=ROJO, width=7, joint="curve")
-        d.text((194, y), t, font=f("SemiBold", 34), fill=TINTA, anchor="ls")
-        y += 62 if i != 2 else 62
-        if i == 2:
-            continue
-        if i < 2:
-            y += 62
-    d.text((w - 70, h - 120), "¡Gracias!", font=f("Script", 64), fill=ROJO, anchor="rs")
-    # leve textura de papel
-    a = np.asarray(im, np.float32)
-    a[..., :3] += np.random.default_rng(2).normal(0, 2.2, (h, w, 1))
-    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
-    m = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(m).rounded_rectangle([0, 0, w - 1, h - 1], radius=18, fill=255)
-    im.putalpha(m)
-    return sombra(im.rotate(-3, resample=Image.BICUBIC, expand=True), 24, 170, (0, 20))
-
-
-def placa1(f, salida):
-    img = fondo(5)
-    esfera(img, 905, 255, 62)
-    centrar(img, pildora(f, "MI CARTA A PAPÁ NOEL", 30, AMARILLO, AZUL), W / 2, 118)
-    centrar(img, carta(f), W / 2 - 10, 700)
+def deseo(img, f, x, y, w, texto, n):
+    h = 112
+    capa = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(capa)
+    d.rounded_rectangle(k(x, y, x + w, y + h), radius=28 * K, fill=(255, 255, 255, 22),
+                        outline=(255, 255, 255, 60), width=int(1.5 * K))
+    img.alpha_composite(capa)
     d = ImageDraw.Draw(img)
-    destello(d, 140, 300, 30)
-    destello(d, 975, 470, 18, BLANCO)
-    destello(d, 110, 1120, 20, BLANCO)
-    fn = f("SemiBold", 32)
-    t = "Deslizá para ver la respuesta"
-    tw = fn.getlength(t) + 56
-    x0 = W / 2 - tw / 2
-    d.text((x0, 1288), t, font=fn, fill=CELESTE, anchor="ls")
-    xa, ya = x0 + tw - 34, 1277                     # flecha dibujada
-    d.line([(xa, ya), (xa + 34, ya)], fill=CELESTE, width=4)
-    d.polygon([(xa + 40, ya), (xa + 26, ya - 10), (xa + 26, ya + 10)], fill=CELESTE)
-    img.convert("RGB").save(f"{salida}/frami_navidad_carrusel_1.png")
+    cx, cy, r = x + 60, y + h / 2, 26
+    d.ellipse(k(cx - r, cy - r, cx + r, cy + r), fill=AMARILLO)
+    d.line(k(cx - 12, cy + 1, cx - 3, cy + 10, cx + 13, cy - 9), fill=AZUL, width=int(5 * K),
+           joint="curve")
+    d.text(k(x + 112, cy), texto, font=f("SemiBold", 35), fill=BLANCO, anchor="lm")
 
 
-# ----------------------------------------------------------------- placa 2: el regalo
-def regalo(f):
-    s = SS
-    w, h = 620, 600
-    im = Image.new("RGBA", (w * s, h * s), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    bx0, by0, bx1, by1 = 70, 250, 550, 590            # caja
-    d.rounded_rectangle([bx0 * s, by0 * s, bx1 * s, by1 * s], radius=18 * s, fill=ROJO)
-    d.rectangle([bx0 * s, by0 * s, bx1 * s, (by0 + 36) * s], fill=ROJO_OSC)  # sombra de la tapa
-    d.rounded_rectangle([50 * s, 170 * s, 570 * s, 262 * s], radius=16 * s, fill=(238, 24, 62))  # tapa
-    d.rectangle([272 * s, 170 * s, 348 * s, by1 * s], fill=AMARILLO)                            # cinta
-    d.rectangle([272 * s, 230 * s, 348 * s, 262 * s], fill=(220, 168, 0))
-    # moño
+def flecha(d, f, x, y):
+    d.text(k(x, y), "Deslizá", font=f("Medium", 30), fill=CELESTE, anchor="rm")
+    cx, r = x + 50, 28
+    d.ellipse(k(cx - r, y - r, cx + r, y + r), outline=CELESTE, width=int(2 * K))
+    d.line(k(cx - 11, y, cx + 10, y), fill=CELESTE, width=int(3 * K))
+    d.line(k(cx + 2, y - 8, cx + 11, y, cx + 2, y + 8), fill=CELESTE, width=int(3 * K), joint="curve")
+
+
+def salvar(img, ruta):
+    out = img.convert("RGB").resize((W, H), Image.LANCZOS)
+    a = np.asarray(out, np.float32) + np.random.default_rng(3).normal(0, 1.3, (H, W, 1))
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(ruta)
+
+
+# ----------------------------------------------------------------- placa 1
+def placa1(f, salida):
+    img = fondo(880, 260)
+    esfera(img, 870, 300, 118)
+    d = ImageDraw.Draw(img)
+    etiqueta(d, f, M, 150, "MI CARTA DE NAVIDAD")
+    d.text(k(M - 4, 330), "Querido", font=f("Serif", 132), fill=BLANCO, anchor="ls")
+    d.text(k(M, 470), "Papá Noel:", font=f("ExtraBold", 118), fill=BLANCO, anchor="ls")
+    d.text(k(M, 590), "Este año no te pido mucho.", font=f("Medium", 40), fill=CELESTE, anchor="ls")
+    d.text(k(M, 645), "Solo esto:", font=f("Medium", 40), fill=CELESTE, anchor="ls")
+    w = W - 2 * M
+    for i, t in enumerate(("Que mi familia esté protegida.", "Viajar tranquilo en las fiestas.",
+                           "Que ningún imprevisto me arruine el año.")):
+        deseo(img, f, M, 720 + i * 136, w, t, i + 1)
+    d = ImageDraw.Draw(img)
+    flecha(d, f, W - M - 56, 1240)
+    salvar(img, f"{salida}/frami_navidad_carrusel_1.png")
+
+
+# ----------------------------------------------------------------- placa 2
+def regalo(img, cx, by, s=1.0):
+    """Regalo plano y limpio: caja roja, cinta y moño amarillos (by = base de la caja)."""
+    d = ImageDraw.Draw(img)
+    w, h = 330 * s, 260 * s
+    x0, x1, y0 = cx - w / 2, cx + w / 2, by - h
+    sh = Image.new("RGBA", img.size, (0, 0, 20, 0))
+    m = Image.new("L", img.size, 0)
+    ImageDraw.Draw(m).ellipse(k(x0 - 10, by - 20, x1 + 10, by + 30), fill=140)
+    sh.putalpha(m.filter(ImageFilter.GaussianBlur(20 * K)))
+    img.alpha_composite(sh)
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle(k(x0, y0, x1, by), radius=14 * K, fill=ROJO)
+    d.rectangle(k(x0, y0, x1, y0 + 26 * s), fill=(176, 0, 36))
+    d.rounded_rectangle(k(x0 - 18 * s, y0 - 62 * s, x1 + 18 * s, y0 + 4 * s), radius=12 * K,
+                        fill=(240, 30, 70))
+    d.rectangle(k(cx - 26 * s, y0 - 62 * s, cx + 26 * s, by), fill=AMARILLO)
     for lado in (-1, 1):
-        d.ellipse([(310 + lado * 95 - 92) * s, 70 * s, (310 + lado * 95 + 92) * s, 176 * s], fill=AMARILLO)
-        d.ellipse([(310 + lado * 95 - 52) * s, 100 * s, (310 + lado * 95 + 52) * s, 150 * s], fill=(220, 168, 0))
-    d.ellipse([272 * s, 112 * s, 348 * s, 184 * s], fill=(255, 210, 40))
-    im = im.resize((w, h), Image.LANCZOS)
-    # brillo suave de la caja
-    b = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(b).rectangle([90, 280, 200, 570], fill=40)
-    brillo = Image.new("RGBA", (w, h), (255, 255, 255, 0))
-    brillo.putalpha(b.filter(ImageFilter.GaussianBlur(20)))
-    im.alpha_composite(brillo)
-    return im
-
-
-def tarjeta(f):
-    w, h = 330, 190
-    im = Image.new("RGBA", (w * SS, h * SS), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.polygon([(0, 30 * SS), (40 * SS, 0), (w * SS, 0), (w * SS, h * SS), (40 * SS, h * SS),
-               (0, (h - 30) * SS)], fill=PAPEL)
-    d.ellipse([16 * SS, (h / 2 - 12) * SS, 40 * SS, (h / 2 + 12) * SS], fill=(210, 200, 180))
-    im = im.resize((w, h), Image.LANCZOS)
-    d = ImageDraw.Draw(im)
-    d.text((70, 72), "Para: tu familia", font=f("Script", 40), fill=TINTA, anchor="ls")
-    d.text((70, 140), "De: FRAMI", font=f("Script", 40), fill=ROJO, anchor="ls")
-    return im.rotate(-12, resample=Image.BICUBIC, expand=True)
+        bx = cx + lado * 62 * s
+        d.ellipse(k(bx - 64 * s, y0 - 150 * s, bx + 64 * s, y0 - 64 * s), fill=AMARILLO)
+        d.ellipse(k(bx - 32 * s, y0 - 124 * s, bx + 32 * s, y0 - 90 * s), fill=(214, 162, 0))
+    d.ellipse(k(cx - 28 * s, y0 - 120 * s, cx + 28 * s, y0 - 64 * s), fill=(255, 214, 60))
 
 
 def placa2(f, salida):
-    img = fondo(9)
-    esfera(img, 140, 210, 50)
+    img = fondo(820, 720)
     d = ImageDraw.Draw(img)
-    d.text((W / 2, 180), "Ese deseo", font=f("ExtraBold", 92), fill=BLANCO, anchor="ms")
-    d.text((W / 2 + 10, 300), "te lo cumplimos nosotros", font=f("Script", 92), fill=AMARILLO,
-           anchor="ms")
-    rg = regalo(f)
-    img.alpha_composite(sombra(rg, 24, 160, (0, 22)), (int(W / 2 - rg.width / 2) - 72 - 40,
-                                                      385 - 72))
-    tg = tarjeta(f)
-    img.alpha_composite(sombra(tg, 14, 140, (0, 10)), (640 - 42, 640 - 42))
+    etiqueta(d, f, M, 150, "LA RESPUESTA")
+    d.text(k(M, 300), "Ese deseo", font=f("ExtraBold", 112), fill=BLANCO, anchor="ls")
+    d.text(k(M - 4, 430), "te lo cumplimos", font=f("Serif", 110), fill=AMARILLO, anchor="ls")
+    d.text(k(M, 550), "nosotros.", font=f("ExtraBold", 112), fill=BLANCO, anchor="ls")
+    regalo(img, 800, 940, 1.0)
+    # tarjeta "Para / De"
     d = ImageDraw.Draw(img)
-    # cordón de la tarjeta al moño
-    d.line([(W / 2 - 40, 500), (668, 690)], fill=PAPEL, width=3)
-    destello(d, 940, 400, 30)
-    destello(d, 110, 640, 20, BLANCO)
-    d.text((W / 2, 1060), "¿Tenés dudas sobre tu seguro?", font=f("Bold", 50), fill=BLANCO,
-           anchor="ms")
-    d.text((W / 2, 1118), "Estamos para asesorarte.", font=f("Medium", 38), fill=CELESTE,
-           anchor="ms")
-    p = pildora(f, "Escribinos  ·  3764 886646", 36, ROJO, BLANCO)
-    img.alpha_composite(sombra(p, 12, 140, (0, 8)), (int(W / 2 - p.width / 2) - 36, 1180 - 36))
-    img.convert("RGB").save(f"{salida}/frami_navidad_carrusel_2.png")
+    tx, ty = M, 700
+    d.rounded_rectangle(k(tx, ty, tx + 400, ty + 170), radius=24 * K, fill=(255, 255, 255, 235))
+    d.text(k(tx + 34, ty + 62), "Para:", font=f("Medium", 28), fill=(110, 116, 160), anchor="ls")
+    d.text(k(tx + 128, ty + 62), "tu familia", font=f("Bold", 30), fill=AZUL, anchor="ls")
+    d.line(k(tx + 34, ty + 88, tx + 366, ty + 88), fill=(220, 224, 240), width=int(2 * K))
+    d.text(k(tx + 34, ty + 135), "De:", font=f("Medium", 28), fill=(110, 116, 160), anchor="ls")
+    d.text(k(tx + 128, ty + 135), "FRAMI", font=f("ExtraBold", 32), fill=ROJO, anchor="ls")
+    # cierre
+    d.line(k(M, 1035, M + 80, 1035), fill=AMARILLO, width=int(4 * K))
+    d.text(k(M, 1110), "¿Tenés dudas sobre tu seguro?", font=f("Bold", 46), fill=BLANCO, anchor="ls")
+    d.text(k(M, 1164), "Estamos para asesorarte.", font=f("Medium", 36), fill=CELESTE, anchor="ls")
+    # botón WhatsApp
+    fn = f("Bold", 34)
+    t = "3764 886646"
+    bw, bh = fn.getlength(t) / K + 118, 84
+    by = 1206
+    d.rounded_rectangle(k(M, by, M + bw, by + bh), radius=bh / 2 * K, fill=AMARILLO)
+    cx, cy, r = M + 44, by + bh / 2, 20
+    d.ellipse(k(cx - r, cy - r, cx + r, cy + r), fill=AZUL)
+    d.arc(k(cx - 10, cy - 10, cx + 10, cy + 10), 100, 260, fill=AMARILLO, width=int(4 * K))
+    d.text(k(M + 80, cy + 1), t, font=fn, fill=AZUL, anchor="lm")
+    salvar(img, f"{salida}/frami_navidad_carrusel_2.png")
 
 
 def main():
