@@ -331,7 +331,8 @@ def main():
     fuentes, salida = sys.argv[1:3]
     f = F(fuentes)
     placa1(f, salida)
-    placa2(f, salida)
+    if "--carta-dibujada" in sys.argv:       # versión anterior de la placa 2 (hoja dibujada)
+        placa2(f, salida)
 
 
 if __name__ == "__main__":
