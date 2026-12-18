@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+.f{position:relative;width:1080px;height:1920px;overflow:hidden;background:url(foto_pro.jpg) 0 0/1080px 1920px;color:#fff}
+.g{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 48%,rgba(10,2,2,.55) 64%,rgba(10,2,2,.9) 80%,#0a0202 100%)}
+svg{position:absolute;left:0;top:0}
+.pill{position:absolute;top:1190px;left:50%;transform:translateX(-50%) rotate(-3deg);background:#ff1a1a;border-radius:70px;padding:10px 46px 16px;font:italic 700 78px/1.1 'Playfair Display';white-space:nowrap;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.t{position:absolute;top:1322px;left:0;right:0;text-align:center;font:900 160px/1 Montserrat;letter-spacing:-.04em;text-shadow:0 10px 40px rgba(0,0,0,.6)}
+.lin{position:absolute;top:1505px;left:50%;transform:translateX(-50%);display:flex;gap:40px}
+.lin i{display:block;width:130px;height:12px;border-radius:6px}
+</style></head><body><div class="f">
+<div class="g"></div>
+<svg id="s" width="1080" height="1920"></svg>
+<div class="pill">nos visita</div>
+<div class="t">PAPÁ NOEL</div>
+<div class="lin"><i style="background:#1fbf4a"></i><i style="background:#ff1a1a"></i></div>
+</div>
+<script>
+const NS='http://www.w3.org/2000/svg',B=document.getElementById('s');
+function el(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);B.appendChild(e);return e}
+el('defs',{}).innerHTML='<filter id="gl" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>';
+function est(x,y,r,o){const d=`M${x} ${y-r} Q${x} ${y} ${x+r} ${y} Q${x} ${y} ${x} ${y+r} Q${x} ${y} ${x-r} ${y} Q${x} ${y} ${x} ${y-r}Z`;
+ el('path',{d,fill:'#ffd36a',opacity:o*.7,filter:'url(#gl)'});el('path',{d,fill:'#fff3c4',opacity:o})}
+[[180,1180,26,1],[905,1250,18,.9],[960,1160,10,.7],[120,1470,12,.75],[975,1500,22,.95]].forEach(s=>est(...s));
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+for(let i=0;i<70;i++)el('circle',{cx:rnd()*1080,cy:rnd()*1920,r:1.5+rnd()*3.5,fill:'#fff',opacity:(.15+rnd()*.4).toFixed(2)});
+</script></body></html>
