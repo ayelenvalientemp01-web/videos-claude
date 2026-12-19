@@ -1,0 +1,53 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--r:#ff1a1a;--g:#1fbf4a}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+.f{position:relative;width:1080px;height:1920px;overflow:hidden;color:#fff;font-family:Montserrat;background:url(fondo.jpg) 0 0/1080px 1920px}
+svg.fx{position:absolute;left:0;top:0}
+.top{position:absolute;top:300px;left:0;right:0;text-align:center;text-shadow:0 6px 30px rgba(0,0,0,.7)}
+.k{display:inline-block;background:var(--r);font:900 40px Montserrat;letter-spacing:.16em;padding:12px 30px 12px 36px;border-radius:12px;text-shadow:none;box-shadow:0 12px 30px rgba(255,26,26,.3)}
+.t1{margin-top:14px;font:italic 700 200px/1 'Playfair Display';letter-spacing:-.01em}
+.t2{margin-top:14px;display:flex;justify-content:center;align-items:center;gap:20px;font:800 40px Montserrat;letter-spacing:.12em;text-transform:uppercase}
+.t2 img{height:74px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.6))}
+.items{position:absolute;top:1372px;left:50px;right:50px;display:flex;justify-content:space-between}
+.it{width:310px;background:rgba(14,6,6,.62);border:2px solid rgba(255,255,255,.16);border-radius:30px;padding:26px 14px 24px;text-align:center;backdrop-filter:blur(8px)}
+.ic{width:104px;height:104px;margin:0 auto 16px;border-radius:50%;background:var(--r);display:grid;place-items:center;box-shadow:0 10px 26px rgba(255,26,26,.35)}
+.it b{display:block;font:800 31px/1.15 Montserrat}
+.it span{display:block;font:600 25px/1.2 Montserrat;color:#e2d8d2;margin-top:4px}
+.desc{position:absolute;top:1450px;left:50px;right:50px;text-align:center;font:500 40px/1.4 Montserrat;color:#efe6e0;text-shadow:0 4px 18px rgba(0,0,0,.85)}
+.desc b{font-weight:800;color:#fff}
+.fin{position:absolute;top:1662px;left:0;right:0;text-align:center;font:italic 700 66px 'Playfair Display';text-shadow:0 4px 20px rgba(0,0,0,.8)}
+.fin:before,.fin:after{content:"";display:inline-block;width:44px;height:7px;border-radius:4px;vertical-align:middle;margin:0 18px 6px}
+.fin:before{background:var(--g)}.fin:after{background:var(--r)}
+</style></head><body><div class="f">
+<svg class="fx" id="s" width="1080" height="1920"></svg>
+<div class="top">
+ <div class="k">SÁBADO 19</div>
+ <div class="t1">¡Es hoy!</div>
+ <div class="t2">te esperamos en <img src="logo_blanco.png"></div>
+</div>
+<div class="desc">Vení a <b>disfrutar en familia</b>, traé tu<br><b>cartita para Papá Noel</b> y muchas ganas<br>de escuchar <b>música en vivo.</b></div>
+<div class="fin">¡No te lo pierdas!</div>
+</div>
+<script>
+const NS='http://www.w3.org/2000/svg',B=document.getElementById('s');
+function el(t,a,p=B){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+el('defs',{}).innerHTML='<filter id="gl" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="9"/></filter><filter id="gl2" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>';
+// guirnalda de luces arriba
+const col=['#ffcf5a','#ff3b30','#fff1c9','#2fd36a'];let k=0;
+function curva(x0,y0,x1,y1,sag,n){const P=t=>[x0+(x1-x0)*t,y0+(y1-y0)*t+sag*4*t*(1-t)];const pts=[];for(let i=0;i<=120;i++)pts.push(P(i/120));
+ el('path',{d:'M'+pts.map(p=>p.join(' ')).join(' L'),stroke:'#0e3d20','stroke-width':4,fill:'none'});
+ for(let i=1;i<n;i++){const t=i/n,[x,y]=P(t);const ang=Math.atan2((y1-y0)+sag*4*(1-2*t),x1-x0)*180/Math.PI;const c=col[k++%4];
+  const g=el('g',{transform:`translate(${x} ${y}) rotate(${ang})`});
+  el('circle',{cx:0,cy:22,r:22,fill:c,opacity:.55,filter:'url(#gl)'},g);el('rect',{x:-6,y:2,width:12,height:10,rx:3,fill:'#1d2a22'},g);
+  el('ellipse',{cx:0,cy:23,rx:9,ry:13,fill:c},g);el('ellipse',{cx:-3,cy:19,rx:2.5,ry:4.5,fill:'#fff',opacity:.8},g);}}
+curva(-20,150,360,175,70,5);curva(360,175,720,175,70,5);curva(720,175,1100,150,70,5);
+// destellos y nieve
+function est(x,y,r,o){const d=`M${x} ${y-r} Q${x} ${y} ${x+r} ${y} Q${x} ${y} ${x} ${y+r} Q${x} ${y} ${x-r} ${y} Q${x} ${y} ${x} ${y-r}Z`;
+ el('path',{d,fill:'#ffd36a',opacity:o*.7,filter:'url(#gl2)'});el('path',{d,fill:'#fff3c4',opacity:o})}
+[[150,470,26,1],[940,420,18,.9],[990,560,10,.7],[100,640,12,.75],[960,760,22,.95],[80,1300,12,.6],[1000,1290,14,.7]].forEach(s=>est(...s));
+let seed=3;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+for(let i=0;i<90;i++)el('circle',{cx:rnd()*1080,cy:rnd()*1920,r:1.5+rnd()*3.5,fill:'#fff',opacity:(.15+rnd()*.4).toFixed(2)});
+</script></body></html>
