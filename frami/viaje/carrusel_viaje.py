@@ -86,12 +86,15 @@ def ancho(d, txt, fn):
 def linea(d, x, y, partes, fn_n, fn_a, subrayar):
     for txt, tipo in partes:
         fn = fn_a if tipo == "a" else fn_n
-        col = ROJO if tipo == "a" else AZUL
-        d.text((x, y), txt, font=fn, fill=col, anchor="ls")
         w = ancho(d, txt, fn)
-        if tipo == "a" and subrayar:
-            d.rounded_rectangle((x + 4 * K, y + 14 * K, x + w - 6 * K, y + 21 * K),
-                                radius=4 * K, fill=AMARILLO)
+        if tipo == "a":
+            # marcador amarillo detrás de la palabra clave
+            alto = fn.size
+            y0, y1 = y - alto * 0.32, y + alto * 0.05
+            sk = 10 * K
+            d.polygon([(x - 6 * K + sk, y0), (x + w + 4 * K + sk, y0),
+                       (x + w + 4 * K, y1), (x - 6 * K, y1)], fill=AMARILLO)
+        d.text((x, y), txt, font=fn, fill=AZUL, anchor="ls")
         x += w
     return x
 
@@ -151,18 +154,27 @@ def placa(i, p):
     im = tarjeta(im, (int(cx0), int(cy0), cx1, cy1))
     d = ImageDraw.Draw(im)
     d.rounded_rectangle((cx0 + pad, cy0 + pad, cx0 + pad + 6 * K, cy1 - pad),
-                        radius=3 * K, fill=ROJO)
+                        radius=3 * K, fill=AMARILLO)
     ty = cy0 + pad + 34 * K
     for ln in lns:
         d.text((cx0 + pad + 30 * K, ty), ln, font=sub, fill=(30, 34, 84), anchor="ls")
         ty += 47 * K
 
+    # --- formas
+    d.ellipse((-300 * K, H - 300 * K, 300 * K, H + 300 * K), fill=ROJO)
+    d.arc((-352 * K, H - 352 * K, 352 * K, H + 352 * K), 270, 360,
+          fill=AMARILLO, width=12 * K)
+    yc = [1010, 1150, 1040, 990, 0][i] * K
+    if yc:
+        d.ellipse((W - 70 * K, yc - 70 * K, W + 70 * K, yc + 70 * K), fill=AMARILLO)
+        d.ellipse((W - 112 * K, yc - 112 * K, W + 112 * K, yc + 112 * K),
+                  outline=ROJO, width=5 * K)
+
     # --- pie
     pie_y = H - 74 * K
     marca = f("Poppins-Bold.ttf", 28)
-    d.text((M, pie_y), "FRAMI", font=marca, fill=BLANCO, anchor="lm")
-    mw = ancho(d, "FRAMI ", marca)
-    d.text((M + mw, pie_y), "Seguros", font=f("Poppins-Regular.ttf", 28), fill=BLANCO, anchor="lm")
+    d.text((M - 10 * K, pie_y + 2 * K), "FRAMI", font=f("Poppins-ExtraBold.ttf", 34), fill=BLANCO, anchor="ls")
+    d.text((M - 8 * K, pie_y + 36 * K), "SEGUROS", font=f("Poppins-Medium.ttf", 17), fill=BLANCO, anchor="ls")
     if i == 4:
         wa = f("Poppins-SemiBold.ttf", 30)
         t = "WhatsApp  3764 886646"
