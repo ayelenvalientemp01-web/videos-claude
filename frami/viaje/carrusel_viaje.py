@@ -87,14 +87,10 @@ def linea(d, x, y, partes, fn_n, fn_a, subrayar):
     for txt, tipo in partes:
         fn = fn_a if tipo == "a" else fn_n
         w = ancho(d, txt, fn)
-        if tipo == "a":
-            # marcador amarillo detrás de la palabra clave
-            alto = fn.size
-            y0, y1 = y - alto * 0.32, y + alto * 0.05
-            sk = 10 * K
-            d.polygon([(x - 6 * K + sk, y0), (x + w + 4 * K + sk, y0),
-                       (x + w + 4 * K, y1), (x - 6 * K, y1)], fill=AMARILLO)
-        d.text((x, y), txt, font=fn, fill=AZUL, anchor="ls")
+        d.text((x, y), txt, font=fn, fill=ROJO if tipo == "a" else AZUL, anchor="ls")
+        if tipo == "a" and subrayar:
+            d.rounded_rectangle((x + 4 * K, y + 16 * K, x + w - 6 * K, y + 23 * K),
+                                radius=4 * K, fill=AMARILLO)
         x += w
     return x
 
@@ -134,7 +130,7 @@ def placa(i, p):
     portada = i == 0
     tam = 92 if portada else 100
     fn_n = f("Poppins-Bold.ttf", tam)
-    fn_a = f("Fraunces-BlackItalic.ttf", tam * 1.08)
+    fn_a = f("Poppins-ExtraBold.ttf", tam)
     paso = tam * 1.12 * K
     y = (300 if portada else 310) * K
     lineas = [l for l in (p["l1"], p["l2"], p["l3"]) if l]
