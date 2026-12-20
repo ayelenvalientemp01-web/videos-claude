@@ -107,7 +107,7 @@ def logo_blanco(alto):
 
 
 def placa(i, p):
-    im = velo(cargar_foto(p["foto"]), H * 0.50)
+    im = velo(cargar_foto(p["foto"]), H * (0.58 if i == 2 else 0.50))
     d = ImageDraw.Draw(im)
 
     # --- cabecera: etiqueta + paginación con barra
