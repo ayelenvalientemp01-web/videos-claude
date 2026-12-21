@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#b80000}
+.f{position:relative;width:1080px;height:1920px;overflow:hidden;color:#fff;font-family:Montserrat;
+ background:radial-gradient(circle at 50% 40%,#ff3a2e 0%,#e81212 40%,#a80000 80%,#7a0000 100%)}
+.rayos{position:absolute;left:50%;top:620px;width:2400px;height:2400px;margin:-1200px 0 0 -1200px;
+ background:repeating-conic-gradient(rgba(255,255,255,.08) 0 5deg,rgba(255,255,255,0) 5deg 15deg);
+ -webkit-mask-image:radial-gradient(circle,#000 8%,transparent 50%)}
+svg.fx{position:absolute;left:0;top:0}
+#ico{position:absolute;left:100px;top:262px;width:722px;filter:drop-shadow(0 18px 30px rgba(60,0,0,.45))}
+.cartel{position:absolute;left:70px;top:880px;width:940px;height:600px;transform:rotate(-3deg);
+ background:#fffaf0;border:14px solid #111;border-radius:40px;box-shadow:0 14px 0 #5a0000,0 40px 70px rgba(50,0,0,.55);
+ text-align:center;color:#111}
+.cartel:before{content:"";position:absolute;inset:14px;border:6px dashed #e00;border-radius:24px}
+.c1{position:absolute;top:80px;left:0;right:0;font:900 92px/1 Montserrat;letter-spacing:-.02em}
+.c2{position:absolute;top:158px;left:0;right:0;font:900 270px/1 Montserrat;letter-spacing:-.05em;color:#e00;text-shadow:0 10px 0 #111}
+.c3{position:absolute;top:440px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#111;color:#fff;
+ font:900 76px/1 Montserrat;letter-spacing:.02em;padding:22px 44px 24px;border-radius:999px}
+.c3 span{color:#ffd54a}
+.sub{position:absolute;top:1556px;left:0;right:0;text-align:center;font:italic 700 56px/1.15 'Playfair Display';text-shadow:0 6px 20px rgba(0,0,0,.35)}
+.dir{position:absolute;top:1702px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:16px;font:800 44px Montserrat;letter-spacing:.04em}
+.dir img{height:58px;margin-left:10px}
+</style></head><body><div class="f">
+<div class="rayos"></div>
+<svg class="fx" id="fondo" width="1080" height="1920"></svg>
+<img id="ico" src="icono.png">
+<svg class="fx" id="hatsvg" width="1080" height="1920">
+ <defs>
+  <radialGradient id="pom" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9e2ee"/></radialGradient>
+  <linearGradient id="gorro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2a2a"/><stop offset="1" stop-color="#b00000"/></linearGradient>
+  <filter id="sombra"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".5"/></filter>
+ </defs>
+ <g id="hat" filter="url(#sombra)">
+  <path d="M -66 0 C -60 -60 -30 -110 20 -128 C 60 -140 98 -118 112 -78 C 100 -96 76 -104 58 -92 C 40 -78 50 -40 66 0 Z" fill="url(#gorro)" stroke="#000" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M -20 -70 C 0 -100 30 -118 60 -118" stroke="#ff7070" stroke-width="7" fill="none" stroke-linecap="round" opacity=".55"/>
+  <rect x="-80" y="-14" width="160" height="38" rx="19" fill="#fff" stroke="#000" stroke-width="5"/>
+  <path d="M -62 8 q 8 -6 16 0 M -26 10 q 8 -6 16 0 M 12 8 q 8 -6 16 0 M 46 10 q 8 -6 16 0" stroke="#c9d3df" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <circle cx="114" cy="-66" r="24" fill="url(#pom)" stroke="#000" stroke-width="5"/>
+ </g>
+ <!-- bufanda -->
+</svg>
+<div class="cartel">
+ <div class="c1">¡TE ESPERAMOS</div>
+ <div class="c2">HOY!</div>
+ <div class="c3">DE <span>19</span> A <span>00</span> HS</div>
+</div>
+<svg class="fx" id="frente" width="1080" height="1920"></svg>
+<div class="sub">Música en vivo y la visita<br>de Papá Noel</div>
+<div class="dir"><svg width="40" height="54" viewBox="0 0 40 54"><path d="M20 2C10 2 2 10 2 20c0 13 18 32 18 32s18-19 18-32C38 10 30 2 20 2z" fill="#fff"/><circle cx="20" cy="20" r="7" fill="#e00"/></svg>LAVALLE 3288 <img src="logo_blanco.png"></div>
+</div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+const S=722/380, L=100, T=262;
+document.getElementById('hat').setAttribute('transform',`translate(${L+275*S} ${T+171.4*S}) rotate(-10) scale(${1.03*S})`);
+const F=document.getElementById('fondo'), P=document.getElementById('frente');
+el('defs',{},F).innerHTML='<filter id="gl" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="9"/></filter>';
+// guirnalda de luces arriba
+const colores=['#ffd54a','#22c55e','#fff4d6','#3aa0ff'];let k=0;
+function curva(x0,y0,x1,y1,sag,n,p){
+ const pts=[];for(let i=0;i<=200;i++){const t=i/200;pts.push([x0+(x1-x0)*t,y0+(y1-y0)*t+sag*4*t*(1-t)])}
+ el('path',{d:'M'+pts.map(q=>q.join(' ')).join(' L'),stroke:'#0f5a2a','stroke-width':5,fill:'none'},p);
+ for(let i=1;i<n;i++){const t=i/n,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t+sag*4*t*(1-t);
+  const dy=(y1-y0)/200+sag*4*(1-2*t)/200,ang=Math.atan2(dy,(x1-x0)/200)*180/Math.PI,c=colores[k++%4];
+  const g=el('g',{transform:`translate(${x} ${y}) rotate(${ang})`},p);
+  el('circle',{cx:0,cy:24,r:22,fill:c,opacity:.6,filter:'url(#gl)'},g);
+  el('rect',{x:-7,y:2,width:14,height:12,rx:3,fill:'#1d2a22',stroke:'#000','stroke-width':2},g);
+  el('ellipse',{cx:0,cy:26,rx:10,ry:15,fill:c,stroke:'#000','stroke-width':3},g);
+  el('ellipse',{cx:-3,cy:21,rx:3,ry:5,fill:'#fff',opacity:.75},g);}}
+curva(-20,90,560,70,110,8,F);curva(520,70,1100,100,110,8,F);
+// luces colgando del borde superior del cartel (por delante)
+curva(70,912,1010,863,46,13,P);
+// patitas sujetando el cartel
+function pata(x,y,r){const g=el('g',{transform:`translate(${x} ${y}) rotate(${r}) scale(1.45)`},P);
+ el('ellipse',{cx:0,cy:4,rx:62,ry:44,fill:'#000',opacity:.25,transform:'translate(0 10)'},g);
+ el('path',{d:'M-60 30 C-66 -14 -40 -44 0 -44 C40 -44 66 -14 60 30 Z',fill:'#fff',stroke:'#111','stroke-width':7,'stroke-linejoin':'round'},g);
+ el('path',{d:'M-20 30 V4 M20 30 V4',stroke:'#111','stroke-width':6,'stroke-linecap':'round'},g);
+ el('ellipse',{cx:0,cy:-18,rx:18,ry:11,fill:'#ffb3b3'},g);}
+pata(330,905,-3);pata(760,884,-3);
+// estrellas y nieve
+function est(x,y,r,o,p){const d=`M${x} ${y-r} Q${x} ${y} ${x+r} ${y} Q${x} ${y} ${x} ${y+r} Q${x} ${y} ${x-r} ${y} Q${x} ${y} ${x} ${y-r}Z`;
+ el('path',{d,fill:'#ffe08a',opacity:o*.7,filter:'url(#gl)'},p);el('path',{d,fill:'#fff6d0',opacity:o},p)}
+[[110,380,30,1],[960,330,22,.95],[1000,560,12,.85],[80,640,14,.8],[990,1560,18,.9],[90,1600,14,.85],[540,1830,10,.7]].forEach(s=>est(...s,F));
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+for(let i=0;i<90;i++)el('circle',{cx:rnd()*1080,cy:rnd()*1920,r:1.5+rnd()*3.5,fill:'#fff',opacity:(.2+rnd()*.45).toFixed(2)},F);
+</script></body></html>
