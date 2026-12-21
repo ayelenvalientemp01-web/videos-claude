@@ -1,217 +1,128 @@
 <!doctype html><html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Playfair+Display:ital,wght@1,600;1,700;1,800&display=swap" rel="stylesheet">
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-html,body{width:1080px;height:1920px;overflow:hidden;background:#7a0000}
-svg{display:block}
-</style></head><body>
-<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Playfair+Display:ital,wght@1,700;1,800&display=swap" rel="stylesheet">
+<style>*{margin:0;padding:0}html,body{width:1080px;height:1920px;overflow:hidden;background:#8a0000}svg{display:block}</style>
+</head><body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
 <defs>
- <radialGradient id="bg" cx="50%" cy="34%" r="80%"><stop offset="0" stop-color="#ff3d2e"/><stop offset=".35" stop-color="#e01010"/><stop offset=".75" stop-color="#9c0000"/><stop offset="1" stop-color="#5a0000"/></radialGradient>
- <radialGradient id="halo" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff3c4" stop-opacity=".55"/><stop offset=".5" stop-color="#ffcf6a" stop-opacity=".18"/><stop offset="1" stop-color="#ffcf6a" stop-opacity="0"/></radialGradient>
- <filter id="blur18" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
- <filter id="blur6" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="6"/></filter>
- <filter id="gl" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="9"/></filter>
- <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="22" stdDeviation="22" flood-color="#2a0000" flood-opacity=".6"/></filter>
- <filter id="shs" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#2a0000" flood-opacity=".5"/></filter>
- <!-- madera -->
- <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9b5a2c"/><stop offset=".5" stop-color="#83461f"/><stop offset="1" stop-color="#6a3616"/></linearGradient>
- <linearGradient id="woodF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b3514"/><stop offset="1" stop-color="#43200b"/></linearGradient>
- <filter id="grain" x="0" y="0" width="100%" height="100%">
-  <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.09" numOctaves="4" seed="8" result="n"/>
-  <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.18  0 0 0 0 0.07  0 0 0 0 0.02  0 0 0 2.4 -1.05" result="v"/>
-  <feComposite in="v" in2="SourceGraphic" operator="in" result="g"/>
-  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge>
+ <radialGradient id="bg" cx="50%" cy="42%" r="78%"><stop offset="0" stop-color="#d81414"/><stop offset=".55" stop-color="#b30707"/><stop offset="1" stop-color="#6e0000"/></radialGradient>
+ <filter id="tex" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="3" result="n"/>
+  <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.05" result="a"/>
+  <feComposite in="a" in2="SourceGraphic" operator="in"/>
  </filter>
- <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f1f6ff"/><stop offset="1" stop-color="#c9d8ee"/></linearGradient>
- <!-- texto HOY -->
- <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff4a3a"/><stop offset=".55" stop-color="#e80c0c"/><stop offset="1" stop-color="#b30000"/></linearGradient>
- <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b0"/><stop offset=".45" stop-color="#ffcf4a"/><stop offset="1" stop-color="#d9900e"/></linearGradient>
- <linearGradient id="rib" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff3a2a"/><stop offset=".5" stop-color="#e00d0d"/><stop offset="1" stop-color="#a50000"/></linearGradient>
- <linearGradient id="ribD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a0000"/><stop offset="1" stop-color="#5e0000"/></linearGradient>
- <radialGradient id="pom" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9e2ee"/></radialGradient>
- <linearGradient id="gorro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2a2a"/><stop offset="1" stop-color="#b00000"/></linearGradient>
- <radialGradient id="bR" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ff8a80"/><stop offset=".4" stop-color="#e30d0d"/><stop offset="1" stop-color="#6e0000"/></radialGradient>
- <radialGradient id="bG" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff4c0"/><stop offset=".4" stop-color="#f2b822"/><stop offset="1" stop-color="#8a5a00"/></radialGradient>
- <radialGradient id="bW" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#e6edf5"/><stop offset="1" stop-color="#9aa8ba"/></radialGradient>
- <radialGradient id="bV" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#8ff0ad"/><stop offset=".4" stop-color="#1fbf4a"/><stop offset="1" stop-color="#0a4f1f"/></radialGradient>
- <clipPath id="signClip"><rect x="80" y="858" width="920" height="540" rx="30"/></clipPath>
-<linearGradient id="pelo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f3f6fb"/><stop offset="1" stop-color="#d5deeb"/></linearGradient>
- <radialGradient id="cara" cx="45%" cy="38%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f4f7fb"/><stop offset="1" stop-color="#cfd9e8"/></radialGradient>
- <linearGradient id="oreja" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a4a"/><stop offset="1" stop-color="#e01010"/></linearGradient>
- <radialGradient id="iris" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ff6a5a"/><stop offset=".6" stop-color="#e00d0d"/><stop offset="1" stop-color="#8a0000"/></radialGradient>
- <radialGradient id="piel" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe7f2"/></radialGradient>
- <linearGradient id="bufanda" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#0d7a33"/></linearGradient>
+ <filter id="tex2" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="4" seed="9" result="n"/>
+  <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 .3  0 0 0 0 .3  0 0 0 .9 -.35"/>
+  <feComposite in2="SourceGraphic" operator="in"/>
+ </filter>
+ <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="20" stdDeviation="20" flood-color="#2a0000" flood-opacity=".6"/></filter>
+ <filter id="shs" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#2a0000" flood-opacity=".55"/></filter>
+ <filter id="shp" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#000" flood-opacity=".45"/></filter>
+ <filter id="txt" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="3" flood-color="#5a0000" flood-opacity=".75"/></filter>
+ <linearGradient id="crema" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f1e2c4"/></linearGradient>
+ <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e01414"/><stop offset=".6" stop-color="#c00808"/><stop offset="1" stop-color="#9c0000"/></linearGradient>
+ <radialGradient id="panelLuz" cx="50%" cy="20%" r="70%"><stop offset="0" stop-color="#ff5a4a" stop-opacity=".45"/><stop offset="1" stop-color="#ff5a4a" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b0"/><stop offset=".5" stop-color="#ffd047"/><stop offset="1" stop-color="#e09a12"/></linearGradient>
+ <linearGradient id="gorro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3030"/><stop offset="1" stop-color="#b80000"/></linearGradient>
+ <radialGradient id="baya" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ff8a7a"/><stop offset=".35" stop-color="#e31010"/><stop offset="1" stop-color="#6a0000"/></radialGradient>
+ <linearGradient id="pata" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".75" stop-color="#f3f5fa"/><stop offset="1" stop-color="#d9dfea"/></linearGradient>
 </defs>
 
 <rect width="1080" height="1920" fill="url(#bg)"/>
-<g id="rayos" opacity=".9"></g>
-<g id="bokeh"></g>
-<circle cx="540" cy="560" r="520" fill="url(#halo)"/>
-<g id="nieveF"></g>
+<rect width="1080" height="1920" fill="#000" filter="url(#tex)" opacity=".22"/>
+<rect width="1080" height="1920" fill="#fff" filter="url(#tex2)" opacity=".25"/>
 
-<!-- guirnalda de pino con esferas -->
-<g id="esferas"></g>
-<g id="pino"></g>
-<g id="lucesTop"></g>
+<g id="ramasAtras"></g>
 
-<!-- conejo del logo -->
-<g filter="url(#shs)">
- <image id="ico" href="icono.png" x="28" y="209" width="722" height="1016"/>
-</g>
+<!-- conejo del logo asomándose -->
+<g filter="url(#sh)"><image href="icono.png" x="104" y="318" width="665" height="936"/></g>
 <g id="hat">
  <path d="M -66 0 C -60 -60 -30 -110 20 -128 C 60 -140 98 -118 112 -78 C 100 -96 76 -104 58 -92 C 40 -78 50 -40 66 0 Z" fill="url(#gorro)" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
  <path d="M -30 -40 C -10 -84 20 -108 52 -116" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".35"/>
- <path d="M 10 -20 C 30 -60 60 -84 90 -90" stroke="#8a0000" stroke-width="5" fill="none" stroke-linecap="round" opacity=".35"/>
  <rect x="-80" y="-14" width="160" height="38" rx="19" fill="#fff"/>
  <path d="M -60 6 q 8 -6 16 0 M -24 8 q 8 -6 16 0 M 12 6 q 8 -6 16 0 M 46 8 q 8 -6 16 0" stroke="#e01010" stroke-width="3.5" fill="none" stroke-linecap="round"/>
  <circle cx="114" cy="-66" r="24" fill="#fff"/>
- <path d="M 104 -76 q 8 -6 16 -2" stroke="#e01010" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
 </g>
 
-<!-- cartel de madera -->
-<g transform="rotate(-2.5 540 1130)">
- <g filter="url(#sh)">
-  <rect x="58" y="836" width="964" height="584" rx="44" fill="url(#woodF)"/>
- </g>
- <rect x="58" y="836" width="964" height="584" rx="44" fill="none" stroke="#2b1306" stroke-width="6"/>
- <g clip-path="url(#signClip)">
-  <rect x="80" y="858" width="920" height="540" fill="url(#wood)" filter="url(#grain)"/>
-  <!-- tablas -->
-  <path d="M80 1038 H1000 M80 1218 H1000" stroke="#3d1c08" stroke-width="7"/>
-  <path d="M80 1042 H1000 M80 1222 H1000" stroke="#b47240" stroke-width="2" opacity=".6"/>
-  <rect x="80" y="858" width="920" height="540" fill="url(#halo)" opacity=".5"/>
- </g>
- <!-- clavos -->
- <g fill="#3a2a1e" stroke="#1a0f06" stroke-width="2">
-  <circle cx="112" cy="890" r="9"/><circle cx="968" cy="890" r="9"/><circle cx="112" cy="1366" r="9"/><circle cx="968" cy="1366" r="9"/>
- </g>
- <g fill="#c9b8a6" opacity=".7"><circle cx="109" cy="887" r="3"/><circle cx="965" cy="887" r="3"/><circle cx="109" cy="1363" r="3"/><circle cx="965" cy="1363" r="3"/></g>
+<!-- cartel -->
+<g filter="url(#sh)">
+ <rect x="60" y="888" width="960" height="680" rx="56" fill="url(#crema)"/>
+</g>
+<rect x="60" y="888" width="960" height="680" rx="56" fill="none" stroke="#d9c39a" stroke-width="3"/>
+<rect x="94" y="922" width="892" height="612" rx="38" fill="url(#panel)"/>
+<rect x="94" y="922" width="892" height="612" rx="38" fill="url(#panelLuz)"/>
+<rect x="94" y="922" width="892" height="612" rx="38" fill="#000" filter="url(#tex)" opacity=".12"/>
+<rect x="94" y="922" width="892" height="612" rx="38" fill="none" stroke="#7a0000" stroke-width="4" opacity=".6"/>
 
- <!-- texto pintado -->
- <text x="540" y="1000" text-anchor="middle" font-family="Playfair Display" font-style="italic" font-weight="800" font-size="104" fill="#fff6e2" style="paint-order:stroke" stroke="#3a1a07" stroke-width="10" letter-spacing="1">¡Te esperamos</text>
- <g font-family="Montserrat" font-weight="900" font-size="330" text-anchor="middle" letter-spacing="-12">
-  <text id="hoyExt" x="540" y="1300" fill="#4a0000"></text>
-  <text x="540" y="1290" fill="url(#red)" stroke="#fff6e2" stroke-width="14" style="paint-order:stroke" stroke-linejoin="round">HOY!</text>
-  <text x="540" y="1290" fill="none" stroke="url(#gold)" stroke-width="0"></text>
- </g>
- <!-- brillo sobre letras -->
- <path d="M175 1100 q30 -18 60 -6" stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none" opacity=".75"/>
-
- <!-- nieve sobre el cartel -->
- <path id="nieveCartel" fill="url(#snow)" stroke="#b9c9e2" stroke-width="2"/>
+<g filter="url(#txt)" text-anchor="middle" fill="#fff">
+ <text x="540" y="1060" font-family="Montserrat" font-weight="900" font-size="94" letter-spacing="1">¡TE ESPERAMOS</text>
+ <text x="540" y="1300" font-family="Montserrat" font-weight="900" font-size="270" letter-spacing="-6">HOY!</text>
+</g>
+<rect x="150" y="1350" width="780" height="12" rx="6" fill="url(#crema)"/>
+<g filter="url(#txt)" text-anchor="middle">
+ <text x="540" y="1478" font-family="Montserrat" font-weight="900" font-size="100" fill="#fff" letter-spacing="1">DE <tspan fill="url(#gold)">19</tspan> A <tspan fill="url(#gold)">00</tspan> HS</text>
 </g>
 
-<!-- luces delante del cartel -->
-<g id="lucesCartel"></g>
-<!-- patitas -->
+<!-- patitas sujetando las esquinas -->
 <g id="patas"></g>
 
-<!-- cinta horario -->
-<g filter="url(#sh)" transform="rotate(-2.5 540 1460)">
- <path d="M70 1430 L-10 1430 L30 1478 L-10 1526 L120 1526 Z" fill="url(#ribD)"/>
- <path d="M1010 1430 L1090 1430 L1050 1478 L1090 1526 L960 1526 Z" fill="url(#ribD)"/>
- <path d="M120 1526 L170 1556 L170 1510 Z" fill="#4a0000"/>
- <path d="M960 1526 L910 1556 L910 1510 Z" fill="#4a0000"/>
- <path d="M170 1400 Q540 1380 910 1400 L910 1556 Q540 1536 170 1556 Z" fill="url(#rib)"/>
- <path d="M170 1412 Q540 1392 910 1412" stroke="url(#gold)" stroke-width="5" fill="none"/>
- <path d="M170 1544 Q540 1524 910 1544" stroke="url(#gold)" stroke-width="5" fill="none"/>
- <text x="540" y="1505" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="74" fill="#fff" letter-spacing="3">DE <tspan fill="url(#gold)">19</tspan> A <tspan fill="url(#gold)">00</tspan> HS</text>
+<!-- logo y dirección -->
+<image href="logo_blanco.png" x="300" y="1600" width="480" height="124" preserveAspectRatio="xMidYMid meet" filter="url(#shs)"/>
+<g filter="url(#shs)" text-anchor="middle">
+ <path transform="translate(318 1748) scale(.9)" d="M20 2C10 2 2 10 2 20c0 13 18 32 18 32s18-19 18-32C38 10 30 2 20 2z" fill="#fff"/>
+ <circle cx="336" cy="1766" r="6.5" fill="#c00808"/>
+ <text x="568" y="1786" font-family="Montserrat" font-weight="800" font-size="44" fill="#fff" letter-spacing="3">LAVALLE 3288</text>
 </g>
 
-<!-- suelo nevado, regalos -->
-<g id="regalos"></g>
-<path d="M0 1760 Q180 1716 380 1746 Q560 1772 760 1734 Q930 1704 1080 1748 V1920 H0 Z" fill="url(#snow)"/>
-<path d="M0 1830 Q260 1796 540 1822 Q820 1850 1080 1812 V1920 H0 Z" fill="#ffffff" opacity=".9"/>
-
-<!-- dirección -->
-<g transform="translate(540 1636)">
- <rect x="-330" y="-46" width="660" height="84" rx="42" fill="#111" opacity=".92"/>
- <path transform="translate(-298 -30) scale(1.05)" d="M20 2C10 2 2 10 2 20c0 13 18 32 18 32s18-19 18-32C38 10 30 2 20 2z" fill="#ff1a1a"/>
- <circle cx="-277" cy="-9" r="7" fill="#111"/>
- <text x="-240" y="12" font-family="Montserrat" font-weight="800" font-size="38" fill="#fff" letter-spacing="2">LAVALLE 3288</text>
- <image href="logo_blanco.png" x="125" y="-24" width="170" height="46" preserveAspectRatio="xMidYMid meet"/>
-</g>
-<g id="nieveD"></g>
+<g id="ramasDelante"></g>
 </svg>
 <script>
-const NS='http://www.w3.org/2000/svg';
-const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
 function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
-let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+let seed=21;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 
-// gorro sobre el icono (x=158,y=250,S=665/380)
-const S=722/380,L=28,T=209;
+// gorro sobre el conejo del logo
+const S=665/380,L=104,T=318;
 $('hat').setAttribute('transform',`translate(${L+275*S} ${T+171.4*S}) rotate(-10) scale(${1.03*S})`);
 
-// rayos
-for(let i=0;i<36;i++){const a=i*10*Math.PI/180,b=(i*10+4)*Math.PI/180,cx=540,cy=560,R=1700;
- el('path',{d:`M${cx} ${cy} L${cx+R*Math.cos(a)} ${cy+R*Math.sin(a)} L${cx+R*Math.cos(b)} ${cy+R*Math.sin(b)}Z`,fill:'#fff',opacity:.045},$('rayos'));}
-// bokeh
-for(let i=0;i<34;i++){const x=rnd()*1080,y=120+rnd()*1500,r=14+rnd()*46;
- el('circle',{cx:x,cy:y,r,fill:rnd()<.6?'#ffd98a':'#ffffff',opacity:(.08+rnd()*.16).toFixed(2),filter:'url(#blur6)'},$('bokeh'));}
-// nieve fondo
-for(let i=0;i<110;i++)el('circle',{cx:rnd()*1080,cy:rnd()*1920,r:1.2+rnd()*3,fill:'#fff',opacity:(.25+rnd()*.45).toFixed(2)},$('nieveF'));
-
-// guirnalda de pino arriba
-function arco(t){const x=-40+t*1160;return [x,110+Math.sin(t*Math.PI*2)*-14+ 60*Math.sin(t*Math.PI)]}
-const pino=$('pino');
-for(let i=0;i<620;i++){const t=rnd(),[x,y]=arco(t),a=rnd()*Math.PI*2,l=18+rnd()*26;
- const c=['#0b3d1c','#0f5a2a','#13702f','#1b8a3b','#0a2e15'][Math.floor(rnd()*5)];
- el('path',{d:`M${x} ${y} l${Math.cos(a)*l} ${Math.sin(a)*l*0.8}`,stroke:c,'stroke-width':4,'stroke-linecap':'round'},pino);}
-for(let i=0;i<60;i++){const [x,y]=arco(rnd());el('circle',{cx:x+(rnd()-.5)*40,cy:y+(rnd()-.5)*30,r:5+rnd()*7,fill:'#fff',opacity:.85},pino);}
-// esferas colgando
-const esf=[[90,70,'bR',34],[210,150,'bG',28],[330,90,'bW',30],[760,95,'bG',30],[880,160,'bR',36],[1000,80,'bV',28],[470,60,'bR',24],[620,60,'bV',24]];
-esf.forEach(([x,len,g,r])=>{const [ax,ay]=arco((x+40)/1160);const by=ay+len;
- el('line',{x1:x,y1:ay,x2:x,y2:by-r,stroke:'#ffd54a','stroke-width':2.5},$('esferas'));
- el('rect',{x:x-9,y:by-r-12,width:18,height:14,rx:3,fill:'url(#bG)'},$('esferas'));
- el('circle',{cx:x,cy:by,r,fill:`url(#${g})`},$('esferas'));
- el('ellipse',{cx:x-r*.35,cy:by-r*.4,rx:r*.22,ry:r*.14,fill:'#fff',opacity:.8,transform:`rotate(-30 ${x-r*.35} ${by-r*.4})`},$('esferas'));});
-// luces en guirnalda
-const colores=['#ffd54a','#ff3b30','#fff4d6','#22c55e'];let k=0;
-function foco(x,y,ang,c,p,s){const g=el('g',{transform:`translate(${x} ${y}) rotate(${ang}) scale(${s||1})`},p);
- el('circle',{cx:0,cy:24,r:24,fill:c,opacity:.6,filter:'url(#gl)'},g);
- el('rect',{x:-7,y:2,width:14,height:12,rx:3,fill:'#1d2a22',stroke:'#000','stroke-width':2},g);
- el('ellipse',{cx:0,cy:26,rx:10,ry:15,fill:c,stroke:'#000','stroke-width':3},g);
- el('ellipse',{cx:-3,cy:21,rx:3,ry:5,fill:'#fff',opacity:.75},g);}
-for(let i=1;i<16;i++){const t=i/16,[x,y]=arco(t);foco(x,y+8,(rnd()-.5)*30,colores[k++%4],$('lucesTop'));}
-
-// nieve sobre el cartel (en coordenadas del cartel, antes de rotar)
-{let d='M52 870 C 52 830 90 812 140 818';let x=140;
- while(x<940){const w=60+rnd()*50,h=10+rnd()*18;d+=` Q ${x+w/2} ${818-h} ${x+w} ${818+rnd()*6}`;x+=w;}
- d+=' C 990 812 1030 832 1028 872';
- // borde inferior con goteos
- x=1028;d+=' L 1028 880';
- const pts=[];for(let xx=1010;xx>60;xx-=40+rnd()*30)pts.push(xx);
- pts.forEach((xx,i)=>{const drip=rnd()<.35?28+rnd()*34:6+rnd()*10;d+=` Q ${xx+10} ${880+drip} ${xx-10} ${878}`;});
- d+=' L 52 880 Z';$('nieveCartel').setAttribute('d',d);}
-
-// luces delante del borde superior
-function rot(x,y){const a=-2.5*Math.PI/180,cx=540,cy=1130;return [cx+(x-cx)*Math.cos(a)-(y-cy)*Math.sin(a),cy+(x-cx)*Math.sin(a)+(y-cy)*Math.cos(a)]}
-{const p=$('lucesCartel');const pts=[];for(let i=0;i<=100;i++){const t=i/100;pts.push(rot(70+t*940,892+52*4*t*(1-t)))}
- 
+// ramas de pino con agujas
+const verdes=['#0b3a1a','#0f4f22','#14632b','#1b7a35','#239043','#0a2e14'];
+function rama(p,x,y,ang,len,w,depth){
+ const a=ang*Math.PI/180,steps=Math.floor(len/7);
+ const ex=x+Math.cos(a)*len,ey=y+Math.sin(a)*len;
+ const bend=(rnd()-.5)*0.25;
+ const pts=[];for(let i=0;i<=steps;i++){const t=i/steps,aa=a+bend*t;pts.push([x+Math.cos(aa)*len*t,y+Math.sin(aa)*len*t,aa])}
+ el('path',{d:'M'+pts.map(q=>q[0]+' '+q[1]).join(' L'),stroke:'#4a2a12','stroke-width':w,fill:'none','stroke-linecap':'round'},p);
+ for(let i=1;i<pts.length;i++){const [px,py,aa]=pts[i],t=i/pts.length,nl=(48-26*t)*(depth?0.8:1);
+  for(const side of [-1,1]){const na=aa+side*(0.75+rnd()*0.35);
+   el('path',{d:`M${px} ${py} q${Math.cos(na)*nl*.5+side*2} ${Math.sin(na)*nl*.5} ${Math.cos(na)*nl} ${Math.sin(na)*nl}`,
+    stroke:verdes[Math.floor(rnd()*verdes.length)],'stroke-width':3.2,fill:'none','stroke-linecap':'round'},p);}
+  if(rnd()<.5){const na=aa+(rnd()-.5)*0.6;el('path',{d:`M${px} ${py} l${Math.cos(na)*nl*.8} ${Math.sin(na)*nl*.8}`,stroke:'#2ea34f','stroke-width':2.4,'stroke-linecap':'round',opacity:.8},p);}
  }
+ if(!depth){for(let k=0;k<3;k++){const t=.25+k*.22,q=pts[Math.floor(t*steps)];rama(p,q[0],q[1],ang+(k%2?1:-1)*(32+rnd()*14),len*(.42-k*.06),w*.6,1);}}
+ return [ex,ey];
+}
+function bayas(p,x,y,n){for(let i=0;i<n;i++){const a=rnd()*Math.PI*2,d=i?14+rnd()*16:0,bx=x+Math.cos(a)*d,by=y+Math.sin(a)*d,r=13+rnd()*6;
+ el('circle',{cx:bx,cy:by+4,r:r,fill:'#2a0000',opacity:.35},p);
+ el('circle',{cx:bx,cy:by,r:r,fill:'url(#baya)'},p);
+ el('ellipse',{cx:bx-r*.35,cy:by-r*.38,rx:r*.28,ry:r*.18,fill:'#fff',opacity:.85},p);
+ el('circle',{cx:bx+r*.2,cy:by+r*.25,r:1.8,fill:'#3a0000'},p);}}
+function grupo(p,x,y,angs,len){const g=el('g',{filter:'url(#shp)'},p);angs.forEach(a=>rama(g,x,y,a,len*(0.85+rnd()*.3),9,0));return g}
 
-// patitas estilo logo (blanco con lineas rojas, sin contorno negro)
+// esquina superior derecha (detrás del cartel y del conejo)
+{const g=grupo($('ramasAtras'),1120,170,[150,165,180,195,210,128,112,95],440);bayas(g,880,260,5);bayas(g,960,430,4);bayas(g,780,150,3);}
+// esquina superior izquierda, más chica
+{const g=grupo($('ramasAtras'),-40,120,[20,35,50,5,65,80],300);bayas(g,170,200,4);}
+// esquinas inferiores (delante)
+{const g=grupo($('ramasDelante'),-60,1960,[-30,-45,-60,-15,-75,-5],420);bayas(g,170,1760,5);bayas(g,90,1610,3);}
+{const g=grupo($('ramasDelante'),1140,1980,[-150,-135,-120,-165,-105,-175],400);bayas(g,920,1790,5);bayas(g,1010,1640,3);}
+
+// patitas estilo logo agarrando el borde del cartel
 function pata(x,y,r,s){const g=el('g',{transform:`translate(${x} ${y}) rotate(${r}) scale(${s})`},$('patas'));
- el('ellipse',{cx:0,cy:52,rx:54,ry:12,fill:'#2a1206',opacity:.5,filter:'url(#blur6)'},g);
- el('path',{d:'M-58 -6 C-60 -40 -32 -62 0 -62 C32 -62 60 -40 58 -6 C59 4 59 10 58 14 C60 44 44 58 30 52 C22 62 10 62 0 56 C-10 62 -22 62 -30 52 C-44 58 -60 44 -58 14 Z',fill:'#fff'},g);
+ el('ellipse',{cx:0,cy:62,rx:52,ry:12,fill:'#3a0000',opacity:.55,filter:'url(#shs)'},g);
+ const sh=el('g',{filter:'url(#shs)'},g);
+ el('path',{d:'M-58 -6 C-60 -40 -32 -62 0 -62 C32 -62 60 -40 58 -6 C59 4 59 10 58 14 C60 44 44 58 30 52 C22 62 10 62 0 56 C-10 62 -22 62 -30 52 C-44 58 -60 44 -58 14 Z',fill:'url(#pata)'},sh);
  el('path',{d:'M-18 22 V50 M18 22 V50',stroke:'#e01010','stroke-width':6,'stroke-linecap':'round'},g);
  el('path',{d:'M-30 -30 q10 -6 18 2 M12 -34 q10 -6 18 2',stroke:'#e01010','stroke-width':4,'stroke-linecap':'round',fill:'none',opacity:.5},g);}
-const p1=rot(320,850),p2=rot(748,850);pata(p1[0],p1[1],-2.5,1.15);pata(p2[0],p2[1],-2.5,1.15);
-// extrusión 3D de HOY!
-{const g=$('hoyExt').parentNode;for(let i=14;i>=1;i--){const t=el('text',{x:540,y:1290+i,fill:i>10?'#2a0000':'#5a0000'},g);t.textContent='HOY!';g.insertBefore(t,g.children[1]);}
- $('hoyExt').remove();}
-
-// regalos
-function regalo(x,y,w,h,c1,c2,r){const g=el('g',{transform:`rotate(${r} ${x+w/2} ${y+h})`,filter:'url(#shs)'},$('regalos'));
- el('rect',{x,y,width:w,height:h,rx:6,fill:c1,stroke:'#111','stroke-width':5},g);
- el('rect',{x:x-8,y:y-6,width:w+16,height:30,rx:6,fill:c1,stroke:'#111','stroke-width':5},g);
- el('rect',{x:x+w/2-12,y:y-6,width:24,height:h+6,fill:c2,stroke:'#111','stroke-width':4},g);
- el('path',{d:`M${x+w/2} ${y-6} c-40 -40 -70 -10 -40 4 z M${x+w/2} ${y-6} c40 -40 70 -10 40 4 z`,fill:c2,stroke:'#111','stroke-width':4},g);}
-regalo(26,1640,150,120,'#1fbf4a','#ffd54a',-6);regalo(150,1690,104,76,'#ffffff','#e00',4);
-regalo(904,1636,150,124,'#ffd54a','#e00',6);regalo(824,1694,100,72,'#e00','#fff',-4);
-
-// nieve delante
-for(let i=0;i<40;i++)el('circle',{cx:rnd()*1080,cy:rnd()*1600,r:2+rnd()*4.5,fill:'#fff',opacity:(.5+rnd()*.4).toFixed(2)},$('nieveD'));
+pata(250,904,-6,1.35);pata(830,904,6,1.35);
 </script></body></html>
