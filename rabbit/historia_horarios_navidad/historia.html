@@ -66,10 +66,9 @@
 </g>
 <g id="luces"></g>
 <!-- título -->
-<g text-anchor="middle">
- <text x="540" y="330" font-family="Playfair Display" font-style="italic" font-weight="800" font-size="118" fill="#fff" filter="url(#txt)">Horarios</text>
- <g filter="url(#shs)"><rect x="285" y="358" width="510" height="76" rx="39" fill="url(#crema)"/></g>
- <text x="540" y="412" font-family="Montserrat" font-weight="900" font-size="46" fill="#c00808" letter-spacing="7">DE NAVIDAD</text>
+<g text-anchor="middle" filter="url(#txt)" fill="#fff">
+ <text x="540" y="345" font-family="Playfair Display" font-style="italic" font-weight="800" font-size="124">Horarios</text>
+ <text x="540" y="425" font-family="Montserrat" font-weight="900" font-size="64" letter-spacing="8">DE NAVIDAD</text>
 </g>
 <g id="ramasDelante"></g>
 </svg>
@@ -107,9 +106,9 @@ function bayas(p,x,y,n){for(let i=0;i<n;i++){const a=rnd()*Math.PI*2,d=i?14+rnd(
 function grupo(p,x,y,angs,len){const g=el('g',{filter:'url(#shp)'},p);angs.forEach(a=>rama(g,x,y,a,len*(0.85+rnd()*.3),9,0));return g}
 
 // esquina superior derecha (detrás del cartel y del conejo)
-{const g=grupo($('ramasAtras'),1120,85,[150,165,180,195,210,128,112,95],440);bayas(g,880,175,5);bayas(g,960,345,4);bayas(g,780,65,3);}
+{const g=grupo($('ramasAtras'),1120,40,[150,165,180,195,210,128,112,95],400);bayas(g,890,120,5);bayas(g,975,290,4);}
 // esquina superior izquierda, más chica
-{const g=grupo($('ramasAtras'),-40,120,[20,35,50,5,65,80],300);bayas(g,170,200,4);}
+{const g=grupo($('ramasAtras'),-40,40,[30,15,0,-15,-30,52,68,85],400);bayas(g,190,120,5);bayas(g,105,290,4);}
 // esquinas inferiores (delante)
 {const g=grupo($('ramasDelante'),-60,1960,[-30,-45,-60,-15,-75,-5],320);bayas(g,170,1760,5);bayas(g,90,1610,3);}
 {const g=grupo($('ramasDelante'),1140,1980,[-150,-135,-120,-165,-105,-175],320);bayas(g,920,1790,5);bayas(g,1010,1640,3);}
@@ -133,7 +132,7 @@ el('defs',{},$('s')).innerHTML='<filter id="gl" x="-200%" y="-200%" width="500%"
   el('ellipse',{cx:0,cy:26,rx:10,ry:15,fill:c},g);
   el('ellipse',{cx:-3,cy:21,rx:3,ry:5,fill:'#fff',opacity:.8},g);}}
 // esferas colgando de la rama derecha
-[[905,250,'#e31010',36],[990,340,'#f2b822',28],[835,170,'#ffffff',24]].forEach(([x,y,c,r])=>{const p=$('ramasAtras');
+[[880,215,'#e31010',34],[960,330,'#f2b822',26],[200,215,'#e31010',34],[120,330,'#f2b822',26]].forEach(([x,y,c,r])=>{const p=$('ramasAtras');
  el('line',{x1:x,y1:y-r-70,x2:x,y2:y-r,stroke:'#ffd54a','stroke-width':2.5},p);
  el('rect',{x:x-9,y:y-r-12,width:18,height:14,rx:3,fill:'#e0b84a'},p);
  const g=el('radialGradient',{id:'e'+x,cx:'35%',cy:'30%',r:'75%'},p.ownerSVGElement.querySelector('defs'));
