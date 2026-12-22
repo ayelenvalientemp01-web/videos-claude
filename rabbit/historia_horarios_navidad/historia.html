@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Playfair+Display:ital,wght@1,700;1,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Playfair+Display:ital,wght@0,500;1,700;1,800&family=Ephesis&display=swap" rel="stylesheet">
 <style>*{margin:0;padding:0}html,body{width:1080px;height:1920px;overflow:hidden;background:#8a0000}svg{display:block}</style>
 </head><body>
 <svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
@@ -34,7 +34,7 @@
 
 <g id="ramasAtras"></g>
 
-<g transform="translate(0 165)">
+<g transform="translate(540 612) scale(.86) translate(-540 -270)">
 <!-- conejo del logo asomándose -->
 <g filter="url(#sh)"><image href="icono.png" x="255" y="270" width="570" height="802"/></g>
 <g id="hat">
@@ -66,9 +66,10 @@
 </g>
 <g id="luces"></g>
 <!-- título -->
-<g text-anchor="middle" filter="url(#txt)" fill="#fff">
- <text x="540" y="345" font-family="Playfair Display" font-style="italic" font-weight="800" font-size="124">Horarios</text>
- <text x="540" y="425" font-family="Montserrat" font-weight="900" font-size="64" letter-spacing="8">DE NAVIDAD</text>
+<g id="destellos"></g>
+<g text-anchor="middle" fill="#fbf0e4" style="filter:drop-shadow(0 6px 14px rgba(60,0,0,.45))">
+ <text x="530" y="445" font-family="Ephesis" font-size="210">Horario</text>
+ <text x="540" y="596" font-family="Playfair Display" font-weight="500" font-size="176" letter-spacing="-2">Navidad</text>
 </g>
 <g id="ramasDelante"></g>
 </svg>
@@ -138,6 +139,15 @@ el('defs',{},$('s')).innerHTML='<filter id="gl" x="-200%" y="-200%" width="500%"
  const g=el('radialGradient',{id:'e'+x,cx:'35%',cy:'30%',r:'75%'},p.ownerSVGElement.querySelector('defs'));
  g.innerHTML=`<stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="#3a0000"/>`;
  el('circle',{cx:x,cy:y,r,fill:`url(#e${x})`},p);});
+// destellos dorados
+{const D=$('destellos');
+ function star(x,y,r,o){const w=r*.09;const d=`M${x} ${y-r} L${x+w} ${y-w} L${x+r} ${y} L${x+w} ${y+w} L${x} ${y+r} L${x-w} ${y+w} L${x-r} ${y} L${x-w} ${y-w}Z`;
+  el('path',{d,fill:'#ffd77a',opacity:o*.6,filter:'url(#gl)'},D);el('path',{d,fill:'#f6d58a',opacity:o},D);
+  el('circle',{cx:x,cy:y,r:r*.08,fill:'#fff8e0',opacity:o},D);}
+ star(540,245,46,1);star(478,222,16,.9);star(600,272,20,.95);star(488,288,11,.85);star(628,212,9,.8);star(668,286,9,.8);star(430,262,7,.7);
+ let sd=5;const r2=()=>(sd=sd*16807%2147483647)/2147483647;
+ for(let i=0;i<70;i++){const a=r2()*Math.PI*2,d=Math.pow(r2(),1.5)*240;el('circle',{cx:300+r2()*480,cy:585+r2()*60-20,r:.8+r2()*2,fill:'#f6d58a',opacity:(.25+r2()*.6).toFixed(2)},D);}
+}
 // ajustar textos al ancho del cartel
 document.fonts.ready.then(()=>document.querySelectorAll('.fit').forEach(t=>{const m=+t.dataset.max;let f=+t.getAttribute('font-size');
  while(t.getComputedTextLength()>m&&f>20){f-=2;t.setAttribute('font-size',f)}}));
