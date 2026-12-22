@@ -34,8 +34,9 @@
 
 <g id="ramasAtras"></g>
 
+<g transform="translate(0 70)">
 <!-- conejo del logo asomándose -->
-<g filter="url(#sh)"><image href="icono.png" x="165" y="270" width="570" height="802"/></g>
+<g filter="url(#sh)"><image href="icono.png" x="255" y="270" width="570" height="802"/></g>
 <g id="hat">
  <path d="M -66 0 C -60 -60 -30 -110 20 -128 C 60 -140 98 -118 112 -78 C 100 -96 76 -104 58 -92 C 40 -78 50 -40 66 0 Z" fill="url(#gorro)" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
  <path d="M -30 -40 C -10 -84 20 -108 52 -116" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".35"/>
@@ -62,10 +63,7 @@
  <text class="fit" data-max="820" x="540" y="1450" font-size="118" letter-spacing="-1"><tspan fill="url(#gold)">19:00</tspan> A <tspan fill="url(#gold)">00:00</tspan> HS</text>
 </g>
 <g id="patas"></g>
-<!-- logo original de Rabbit sobre placa crema -->
-<g filter="url(#sh)"><rect x="250" y="1552" width="580" height="270" rx="44" fill="#0d0d0d"/></g>
-<rect x="250" y="1552" width="580" height="270" rx="44" fill="none" stroke="url(#crema)" stroke-width="6"/>
-<image href="logo.png" x="282" y="1573" width="516" height="235"/>
+</g>
 <g id="luces"></g>
 <g id="ramasDelante"></g>
 </svg>
@@ -75,7 +73,7 @@ function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.set
 let seed=21;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 
 // gorro sobre el conejo del logo
-const S=570/380,L=165,T=270;
+const S=570/380,L=255,T=270;
 $('hat').setAttribute('transform',`translate(${L+275*S} ${T+171.4*S}) rotate(-10) scale(${1.03*S})`);
 
 // ramas de pino con agujas
@@ -103,7 +101,7 @@ function bayas(p,x,y,n){for(let i=0;i<n;i++){const a=rnd()*Math.PI*2,d=i?14+rnd(
 function grupo(p,x,y,angs,len){const g=el('g',{filter:'url(#shp)'},p);angs.forEach(a=>rama(g,x,y,a,len*(0.85+rnd()*.3),9,0));return g}
 
 // esquina superior derecha (detrás del cartel y del conejo)
-{const g=grupo($('ramasAtras'),1120,170,[150,165,180,195,210,128,112,95],440);bayas(g,880,260,5);bayas(g,960,430,4);bayas(g,780,150,3);}
+{const g=grupo($('ramasAtras'),1120,85,[150,165,180,195,210,128,112,95],440);bayas(g,880,175,5);bayas(g,960,345,4);bayas(g,780,65,3);}
 // esquina superior izquierda, más chica
 {const g=grupo($('ramasAtras'),-40,120,[20,35,50,5,65,80],300);bayas(g,170,200,4);}
 // esquinas inferiores (delante)
@@ -129,7 +127,7 @@ el('defs',{},$('s')).innerHTML='<filter id="gl" x="-200%" y="-200%" width="500%"
   el('ellipse',{cx:0,cy:26,rx:10,ry:15,fill:c},g);
   el('ellipse',{cx:-3,cy:21,rx:3,ry:5,fill:'#fff',opacity:.8},g);}}
 // esferas colgando de la rama derecha
-[[905,330,'#e31010',36],[990,420,'#f2b822',28],[835,250,'#ffffff',24]].forEach(([x,y,c,r])=>{const p=$('ramasAtras');
+[[905,250,'#e31010',36],[990,340,'#f2b822',28],[835,170,'#ffffff',24]].forEach(([x,y,c,r])=>{const p=$('ramasAtras');
  el('line',{x1:x,y1:y-r-70,x2:x,y2:y-r,stroke:'#ffd54a','stroke-width':2.5},p);
  el('rect',{x:x-9,y:y-r-12,width:18,height:14,rx:3,fill:'#e0b84a'},p);
  const g=el('radialGradient',{id:'e'+x,cx:'35%',cy:'30%',r:'75%'},p.ownerSVGElement.querySelector('defs'));
