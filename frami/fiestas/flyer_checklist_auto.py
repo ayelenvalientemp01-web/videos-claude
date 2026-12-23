@@ -27,10 +27,10 @@ TAM = 23
 
 ITEMS = [
     ("01", [("Verificá que tengas el", 0), ("seguro pago.", 1)], True, "pago"),
-    ("02", [("Comprobá que tu", 0), ("póliza esté vigente.", 1)], True, "escudo"),
+    ("02", [("Comprobá la", 0), ("vigencia de la póliza", 1),
+            ("en la tarjeta de circulación.", 0)], True, "escudo"),
     ("03", [("Tené a mano tu", 0), ("tarjeta del seguro.", 1)], False, "tarjeta"),
-    ("04", [("Asegurate de contar con la", 0), ("información necesaria", 1),
-            ("ante cualquier eventualidad.", 0)], False, "info"),
+    ("04", [("Verificá que el auto", 0), ("esté en condiciones.", 1)], False, "auto"),
 ]
 
 
@@ -118,6 +118,17 @@ def icono(d, kind, cx, cy, r, col):
                             int(r * 0.12), outline=col, width=w)
         d.line((cx - r * 0.66, cy - r * 0.16, cx + r * 0.66, cy - r * 0.16), fill=col, width=w)
         d.line((cx - r * 0.42, cy + r * 0.18, cx - r * 0.04, cy + r * 0.18), fill=col, width=w)
+    elif kind == "auto":  # auto de frente
+        d.rounded_rectangle((cx - r * 0.62, cy - r * 0.08, cx + r * 0.62, cy + r * 0.38),
+                            int(r * 0.12), outline=col, width=w)
+        d.line([(cx - r * 0.5, cy - r * 0.08), (cx - r * 0.36, cy - r * 0.46),
+                (cx + r * 0.36, cy - r * 0.46), (cx + r * 0.5, cy - r * 0.08)],
+               fill=col, width=w, joint="curve")
+        for sx in (-1, 1):
+            d.ellipse((cx + sx * r * 0.38 - r * 0.08, cy + r * 0.08, cx + sx * r * 0.38 + r * 0.08,
+                       cy + r * 0.24), fill=col)
+            d.rounded_rectangle((cx + sx * r * 0.42 - r * 0.1, cy + r * 0.38, cx + sx * r * 0.42 + r * 0.1,
+                                 cy + r * 0.56), int(r * 0.04), fill=col)
     else:  # info
         d.ellipse((cx - r * 0.6, cy - r * 0.6, cx + r * 0.6, cy + r * 0.6), outline=col, width=w)
         d.ellipse((cx - r * 0.07, cy - r * 0.36, cx + r * 0.07, cy - r * 0.22), fill=col)
