@@ -23,6 +23,7 @@ ROJO = (226, 12, 52)
 AMARILLO = (247, 200, 30)
 BLANCO = (255, 255, 255)
 M = 56 * K
+TAM = 23
 
 ITEMS = [
     ("01", [("Verificá que tengas el", 0), ("seguro pago.", 1)], True, "pago"),
@@ -39,13 +40,22 @@ def f(nombre, tam):
 
 def fondo():
     im = Image.open(os.path.join(AQUI, "..", "recursos", "fiestas", "familia_auto.jpg")).convert("RGB")
-    # recorte cuadrado centrado en la familia y los regalos
-    im = im.crop((70, 0, 470, 400)).resize((W, H), Image.LANCZOS)
+    if H == W:
+        # recorte cuadrado centrado en la familia y los regalos
+        im = im.crop((70, 0, 470, 400)).resize((W, H), Image.LANCZOS)
+        y0, span = 0.18, 0.45
+    else:
+        # historia: la foto ocupa la parte de arriba y se funde en azul
+        ph = int(W * 400 / 480)
+        foto = im.crop((60, 0, 540, 400)).resize((W, ph), Image.LANCZOS)
+        im = Image.new("RGB", (W, H), AZUL_OSC)
+        im.paste(foto, (0, 0))
+        y0, span = 0.12, 0.30
     im = im.filter(ImageFilter.GaussianBlur(5 * K))
     a = np.asarray(im, np.float32)
     y = np.arange(H, dtype=np.float32)[:, None, None] / H
     # velo azul: suave arriba, fuerte abajo donde va la info
-    v = 0.30 + 0.62 * np.clip((y - 0.18) / 0.45, 0, 1) ** 1.2
+    v = 0.30 + 0.62 * np.clip((y - y0) / span, 0, 1) ** 1.2
     out = a * (1 - v) + np.array(AZUL_OSC, np.float32) * v
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).convert("RGBA")
 
@@ -152,7 +162,7 @@ def tile(im, x0, y0, x1, y1, num, partes, clave, kind):
     d.ellipse((icx - r, cy - r, icx + r, cy + r), fill=BLANCO if clave else (233, 235, 248))
     icono(d, kind, icx, cy, r, ROJO if clave else AZUL)
     tx = icx + r + 20 * K
-    tam = 23
+    tam = TAM
     lh = tam * 1.38 * K
     y = cy - lh * (len(partes) - 1) / 2 + 9 * K
     for txt, bold in partes:
@@ -161,15 +171,20 @@ def tile(im, x0, y0, x1, y1, num, partes, clave, kind):
         y += lh
 
 
-def main():
+def main(alto, nombre):
+    global H, TAM
+    H = alto * K
+    hist = alto > 1080
+    TAM = 28 if hist else 23
     im = fondo()
 
-    lg = logo(250 * K)
-    im.alpha_composite(lg, (W - M - lg.width + 10 * K, 28 * K))
+    lg = logo((270 if hist else 250) * K)
+    im.alpha_composite(lg, (W - M - lg.width + 10 * K, (110 if hist else 28) * K))
 
     # titular grande
-    fh = f("Poppins-ExtraBold.ttf", 66)
-    y1, y2 = 432 * K, 506 * K
+    fh = f("Poppins-ExtraBold.ttf", 72 if hist else 66)
+    y1 = (720 if hist else 432) * K
+    y2 = y1 + (82 if hist else 74) * K
     for (txt, y) in (("¿Vas a ocupar el auto", y1), ("estas fiestas?", y2)):
         sombra_texto(im, (M - 3 * K, y), txt, fh)
     d = ImageDraw.Draw(im)
@@ -177,27 +192,36 @@ def main():
     d.text((M - 3 * K, y2), "estas fiestas?", font=fh, fill=AMARILLO, anchor="ls")
 
     # bajada en franja amarilla
-    fs = f("Poppins-Bold.ttf", 25)
+    fs = f("Poppins-Bold.ttf", 27 if hist else 25)
     t = "¡Antes de salir, revisá que tengas todo en orden!"
     tw = d.textlength(t, font=fs)
-    py = 552 * K
-    d.rounded_rectangle((M, py, M + tw + 44 * K, py + 52 * K), 26 * K, fill=AMARILLO)
-    d.text((M + 22 * K, py + 27 * K), t, font=fs, fill=AZUL, anchor="lm")
+    py = y2 + 46 * K
+    ph = (56 if hist else 52) * K
+    d.rounded_rectangle((M, py, M + tw + 44 * K, py + ph), ph / 2, fill=AMARILLO)
+    d.text((M + 22 * K, py + ph / 2 + 1 * K), t, font=fs, fill=AZUL, anchor="lm")
 
-    # checklist 2x2
+    # checklist
     gap = 18 * K
-    tw2 = (W - 2 * M - gap) / 2
-    th = 132 * K
-    gy = 636 * K
-    pos = [(0, 0), (1, 0), (0, 1), (1, 1)]
-    for (num, partes, clave, kind), (cx, cy) in zip(ITEMS, pos):
-        x0 = M + cx * (tw2 + gap)
-        y0 = gy + cy * (th + gap)
-        tile(im, x0, y0, x0 + tw2, y0 + th, num, partes, clave, kind)
+    if hist:
+        th = 150 * K
+        gy = py + ph + 36 * K
+        for k, (num, partes, clave, kind) in enumerate(ITEMS):
+            y0 = gy + k * (th + gap)
+            tile(im, M, y0, W - M, y0 + th, num, partes, clave, kind)
+        cy = gy + 4 * th + 3 * gap + 66 * K
+    else:
+        tw2 = (W - 2 * M - gap) / 2
+        th = 132 * K
+        gy = 636 * K
+        pos = [(0, 0), (1, 0), (0, 1), (1, 1)]
+        for (num, partes, clave, kind), (cx, cy) in zip(ITEMS, pos):
+            x0 = M + cx * (tw2 + gap)
+            y0 = gy + cy * (th + gap)
+            tile(im, x0, y0, x0 + tw2, y0 + th, num, partes, clave, kind)
+        cy = 966 * K
 
     # cierre
     d = ImageDraw.Draw(im)
-    cy = 966 * K
     d.text((W / 2, cy), "En estas fiestas, viajá tranquilo y disfrutá de cada momento.",
            font=f("Poppins-Regular.ttf", 24), fill=(226, 230, 250), anchor="ms")
     fb = f("Poppins-Bold.ttf", 28)
@@ -207,11 +231,12 @@ def main():
     d.text((x, cy + 44 * K), a, font=fb, fill=BLANCO, anchor="ls")
     d.text((x + wa, cy + 44 * K), b, font=fb, fill=AMARILLO, anchor="ls")
 
-    out = im.convert("RGB").resize((1080, 1080), Image.LANCZOS)
-    ruta_out = os.path.join(SALIDA, "frami_checklist_auto_fiestas.png")
+    out = im.convert("RGB").resize((1080, alto), Image.LANCZOS)
+    ruta_out = os.path.join(SALIDA, nombre)
     out.save(ruta_out)
-    print(ruta_out)
+    print(ruta_out, cy / K)
 
 
 if __name__ == "__main__":
-    main()
+    main(1080, "frami_checklist_auto_fiestas.png")
+    main(1920, "frami_checklist_auto_fiestas_historia.png")
