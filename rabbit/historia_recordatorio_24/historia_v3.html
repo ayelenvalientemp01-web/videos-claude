@@ -1,0 +1,150 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Playfair+Display:ital,wght@0,500;1,700;1,800&family=Ephesis&display=swap" rel="stylesheet">
+<style>*{margin:0;padding:0}html,body{width:1080px;height:1920px;overflow:hidden;background:#0a0505}svg{display:block}</style>
+</head><body>
+<svg id="s" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <radialGradient id="bg" cx="50%" cy="42%" r="78%"><stop offset="0" stop-color="#2a1d1d"/><stop offset=".55" stop-color="#140c0c"/><stop offset="1" stop-color="#050303"/></radialGradient>
+ <filter id="tex" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="3" result="n"/>
+  <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.05" result="a"/>
+  <feComposite in="a" in2="SourceGraphic" operator="in"/>
+ </filter>
+ <filter id="tex2" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="4" seed="9" result="n"/>
+  <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 .3  0 0 0 0 .3  0 0 0 .9 -.35"/>
+  <feComposite in2="SourceGraphic" operator="in"/>
+ </filter>
+ <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="20" stdDeviation="20" flood-color="#2a0000" flood-opacity=".6"/></filter>
+ <filter id="shs" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#2a0000" flood-opacity=".55"/></filter>
+ <filter id="shp" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#000" flood-opacity=".45"/></filter>
+ <filter id="txt" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="3" flood-color="#5a0000" flood-opacity=".75"/></filter>
+ <linearGradient id="crema" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f1e2c4"/></linearGradient>
+ <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e01414"/><stop offset=".6" stop-color="#c00808"/><stop offset="1" stop-color="#9c0000"/></linearGradient>
+ <radialGradient id="panelLuz" cx="50%" cy="20%" r="70%"><stop offset="0" stop-color="#ff5a4a" stop-opacity=".45"/><stop offset="1" stop-color="#ff5a4a" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1b0"/><stop offset=".5" stop-color="#ffd047"/><stop offset="1" stop-color="#e09a12"/></linearGradient>
+ <linearGradient id="gorro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff3030"/><stop offset="1" stop-color="#b80000"/></linearGradient>
+ <radialGradient id="baya" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ff8a7a"/><stop offset=".35" stop-color="#e31010"/><stop offset="1" stop-color="#6a0000"/></radialGradient>
+ <linearGradient id="pata" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".75" stop-color="#f3f5fa"/><stop offset="1" stop-color="#d9dfea"/></linearGradient>
+</defs>
+
+<image href="fondo_arbolito.jpg" x="0" y="0" width="1080" height="1920" preserveAspectRatio="xMidYMid slice"/>
+<radialGradient id="osc" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#000" stop-opacity=".30"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+<rect width="1080" height="1920" fill="url(#osc)"/>
+<rect width="1080" height="1920" fill="#000" filter="url(#tex)" opacity=".10"/>
+<rect width="1080" height="1920" fill="#fff" filter="url(#tex2)" opacity=".10"/>
+
+<g id="ramasAtras"></g>
+
+<!-- mensaje -->
+<g text-anchor="middle" font-family="Montserrat" font-weight="900" style="filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))">
+ <text class="fit" data-max="560" x="540" y="380" font-size="120" fill="#fff">¡FELIZ</text>
+ <text class="fit" data-max="900" x="540" y="510" font-size="150" letter-spacing="-2" fill="#e3262b">NOCHEBUENA!</text>
+ <text class="fit" data-max="780" x="540" y="660" font-size="50" font-weight="800" letter-spacing="2" fill="#fff">TE RECORDAMOS QUE HOY</text>
+ <text class="fit" data-max="800" x="540" y="790" font-size="120" fill="#fff">JUEVES 24</text>
+ <text class="fit" data-max="900" x="540" y="930" font-size="140" letter-spacing="-2" fill="#e3262b">NO ABRIMOS</text>
+ <g id="orn"></g>
+ <text class="fit" data-max="780" x="540" y="1112" font-size="50" font-weight="800" letter-spacing="2" fill="#fff">Y TE ESPERAMOS EL</text>
+ <text class="fit" data-max="800" x="540" y="1240" font-size="120" fill="#fff">VIERNES 25</text>
+ <text class="fit" data-max="900" x="540" y="1370" font-size="126" letter-spacing="-2" fill="#e3262b">DESDE LAS 19 HS</text>
+ <text class="fit" data-max="780" x="540" y="1440" font-size="36" font-weight="800" letter-spacing="5" fill="#fff">EN NUESTRO HORARIO HABITUAL</text>
+</g>
+<!-- logo con gorro -->
+<g filter="url(#sh)"><image href="icono.png" x="435" y="1485" width="210" height="295"/></g>
+<g id="hat">
+ <path d="M -66 0 C -60 -60 -30 -110 20 -128 C 60 -140 98 -118 112 -78 C 100 -96 76 -104 58 -92 C 40 -78 50 -40 66 0 Z" fill="url(#gorro)" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+ <path d="M -30 -40 C -10 -84 20 -108 52 -116" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".35"/>
+ <rect x="-80" y="-14" width="160" height="38" rx="19" fill="#fff"/>
+ <path d="M -60 6 q 8 -6 16 0 M -24 8 q 8 -6 16 0 M 12 6 q 8 -6 16 0 M 46 8 q 8 -6 16 0" stroke="#e01010" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+ <circle cx="114" cy="-66" r="24" fill="#fff"/>
+</g>
+<g id="patas" display="none"></g>
+<g id="luces"></g>
+<!-- título -->
+<g id="destellos"></g>
+
+<g id="ramasDelante"></g>
+</svg>
+<script>
+const NS='http://www.w3.org/2000/svg',$=id=>document.getElementById(id);
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+let seed=21;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+
+// gorro sobre el conejo del logo
+const S=210/380,L=435,T=1485;
+$('hat').setAttribute('transform',`translate(${L+275*S} ${T+171.4*S}) rotate(-10) scale(${1.03*S})`);
+
+// ramas de pino con agujas
+const verdes=['#0b3a1a','#0f4f22','#14632b','#1b7a35','#239043','#0a2e14'];
+function rama(p,x,y,ang,len,w,depth){
+ const a=ang*Math.PI/180,steps=Math.floor(len/7);
+ const ex=x+Math.cos(a)*len,ey=y+Math.sin(a)*len;
+ const bend=(rnd()-.5)*0.25;
+ const pts=[];for(let i=0;i<=steps;i++){const t=i/steps,aa=a+bend*t;pts.push([x+Math.cos(aa)*len*t,y+Math.sin(aa)*len*t,aa])}
+ el('path',{d:'M'+pts.map(q=>q[0]+' '+q[1]).join(' L'),stroke:'#4a2a12','stroke-width':w,fill:'none','stroke-linecap':'round'},p);
+ for(let i=1;i<pts.length;i++){const [px,py,aa]=pts[i],t=i/pts.length,nl=(48-26*t)*(depth?0.8:1);
+  for(const side of [-1,1]){const na=aa+side*(0.75+rnd()*0.35);
+   el('path',{d:`M${px} ${py} q${Math.cos(na)*nl*.5+side*2} ${Math.sin(na)*nl*.5} ${Math.cos(na)*nl} ${Math.sin(na)*nl}`,
+    stroke:verdes[Math.floor(rnd()*verdes.length)],'stroke-width':3.2,fill:'none','stroke-linecap':'round'},p);}
+  if(rnd()<.5){const na=aa+(rnd()-.5)*0.6;el('path',{d:`M${px} ${py} l${Math.cos(na)*nl*.8} ${Math.sin(na)*nl*.8}`,stroke:'#2ea34f','stroke-width':2.4,'stroke-linecap':'round',opacity:.8},p);}
+ }
+ if(!depth){for(let k=0;k<3;k++){const t=.25+k*.22,q=pts[Math.floor(t*steps)];rama(p,q[0],q[1],ang+(k%2?1:-1)*(32+rnd()*14),len*(.42-k*.06),w*.6,1);}}
+ return [ex,ey];
+}
+function bayas(p,x,y,n){for(let i=0;i<n;i++){const a=rnd()*Math.PI*2,d=i?14+rnd()*16:0,bx=x+Math.cos(a)*d,by=y+Math.sin(a)*d,r=13+rnd()*6;
+ el('circle',{cx:bx,cy:by+4,r:r,fill:'#2a0000',opacity:.35},p);
+ el('circle',{cx:bx,cy:by,r:r,fill:'url(#baya)'},p);
+ el('ellipse',{cx:bx-r*.35,cy:by-r*.38,rx:r*.28,ry:r*.18,fill:'#fff',opacity:.85},p);
+ el('circle',{cx:bx+r*.2,cy:by+r*.25,r:1.8,fill:'#3a0000'},p);}}
+function grupo(p,x,y,angs,len){const g=el('g',{filter:'url(#shp)'},p);angs.forEach(a=>rama(g,x,y,a,len*(0.85+rnd()*.3),9,0));return g}
+
+// esquina superior derecha (detrás del cartel y del conejo)
+{const g=grupo($('ramasAtras'),1120,40,[150,165,180,195,210,128,112,95],400);bayas(g,890,120,5);bayas(g,975,290,4);}
+// esquina superior izquierda, más chica
+{const g=grupo($('ramasAtras'),-40,40,[30,15,0,-15,-30,52,68,85],400);bayas(g,190,120,5);bayas(g,105,290,4);}
+// esquinas inferiores (delante)
+{const g=grupo($('ramasDelante'),-60,1960,[-30,-45,-60,-15,-75,-5],260);bayas(g,180,1820,5);bayas(g,110,1720,3);}
+{const g=grupo($('ramasDelante'),1140,1980,[-150,-135,-120,-165,-105,-175],260);bayas(g,900,1840,5);bayas(g,985,1740,3);}
+
+// patitas estilo logo agarrando el borde del cartel
+function pata(x,y,r,s){const g=el('g',{transform:`translate(${x} ${y}) rotate(${r}) scale(${s})`},$('patas'));
+ el('ellipse',{cx:0,cy:62,rx:52,ry:12,fill:'#3a0000',opacity:.55,filter:'url(#shs)'},g);
+ const sh=el('g',{filter:'url(#shs)'},g);
+ el('path',{d:'M-58 -6 C-60 -40 -32 -62 0 -62 C32 -62 60 -40 58 -6 C59 4 59 10 58 14 C60 44 44 58 30 52 C22 62 10 62 0 56 C-10 62 -22 62 -30 52 C-44 58 -60 44 -58 14 Z',fill:'url(#pata)'},sh);
+ el('path',{d:'M-18 22 V50 M18 22 V50',stroke:'#e01010','stroke-width':6,'stroke-linecap':'round'},g);
+ el('path',{d:'M-30 -30 q10 -6 18 2 M12 -34 q10 -6 18 2',stroke:'#e01010','stroke-width':4,'stroke-linecap':'round',fill:'none',opacity:.5},g);}
+pata(236,776,-6,1.25);pata(844,776,6,1.25);
+// guirnalda de luces arriba
+const colores=['#ffd54a','#22c55e','#fff4d6','#3aa0ff','#ff6a5a'];
+el('defs',{},$('s')).innerHTML='<filter id="gl" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="9"/></filter>';
+{const p=$('luces'),pts=[];for(let i=0;i<=200;i++){const t=i/200;pts.push([-20+t*1120,40+150*4*t*(1-t)*(.6+.4*Math.sin(t*Math.PI))])}
+ el('path',{d:'M'+pts.map(q=>q.join(' ')).join(' L'),stroke:'#0f3d1e','stroke-width':4,fill:'none'},p);
+ for(let i=1;i<15;i++){const q=pts[Math.round(i/15*200)],c=colores[i%5],g=el('g',{transform:`translate(${q[0]} ${q[1]}) rotate(${(i%3-1)*14})`},p);
+  el('circle',{cx:0,cy:24,r:24,fill:c,opacity:.6,filter:'url(#gl)'},g);
+  el('rect',{x:-7,y:2,width:14,height:12,rx:3,fill:'#1d2a22'},g);
+  el('ellipse',{cx:0,cy:26,rx:10,ry:15,fill:c},g);
+  el('ellipse',{cx:-3,cy:21,rx:3,ry:5,fill:'#fff',opacity:.8},g);}}
+// esferas colgando de la rama derecha
+[[880,215,'#e31010',34],[960,330,'#f2b822',26],[200,215,'#e31010',34],[120,330,'#f2b822',26]].forEach(([x,y,c,r])=>{const p=$('ramasAtras');
+ el('line',{x1:x,y1:y-r-70,x2:x,y2:y-r,stroke:'#ffd54a','stroke-width':2.5},p);
+ el('rect',{x:x-9,y:y-r-12,width:18,height:14,rx:3,fill:'#e0b84a'},p);
+ const g=el('radialGradient',{id:'e'+x,cx:'35%',cy:'30%',r:'75%'},p.ownerSVGElement.querySelector('defs'));
+ g.innerHTML=`<stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="#3a0000"/>`;
+ el('circle',{cx:x,cy:y,r,fill:`url(#e${x})`},p);});
+// destellos dorados
+{const D=$('destellos');
+ function star(x,y,r,o){const w=r*.09;const d=`M${x} ${y-r} L${x+w} ${y-w} L${x+r} ${y} L${x+w} ${y+w} L${x} ${y+r} L${x-w} ${y+w} L${x-r} ${y} L${x-w} ${y-w}Z`;
+  el('path',{d,fill:'#ffd77a',opacity:o*.6,filter:'url(#gl)'},D);el('path',{d,fill:'#f6d58a',opacity:o},D);
+  el('circle',{cx:x,cy:y,r:r*.08,fill:'#fff8e0',opacity:o},D);}
+ star(540,215,34,1);star(478,222,16,.9);star(600,272,20,.95);star(488,288,11,.85);star(628,212,9,.8);star(668,286,9,.8);star(430,262,7,.7);
+ let sd=5;const r2=()=>(sd=sd*16807%2147483647)/2147483647;
+ for(let i=0;i<70;i++){const a=r2()*Math.PI*2,d=Math.pow(r2(),1.5)*240;el('circle',{cx:300+r2()*480,cy:-100,r:.8+r2()*2,fill:'#f6d58a',opacity:(.25+r2()*.6).toFixed(2)},D);}
+}
+// ornamento divisor
+{const o=$('orn');el('path',{d:'M250 1030 H490 M590 1030 H830',stroke:'#f6d58a','stroke-width':3,'stroke-linecap':'round',opacity:.85},o);
+ const r=20,w=2.2,x=540,y=1030;el('path',{d:`M${x} ${y-r} L${x+w} ${y-w} L${x+r} ${y} L${x+w} ${y+w} L${x} ${y+r} L${x-w} ${y+w} L${x-r} ${y} L${x-w} ${y-w}Z`,fill:'#f6d58a'},o);
+ [[250,1030],[830,1030]].forEach(([cx,cy])=>el('circle',{cx,cy,r:5,fill:'#f6d58a'},o));}
+// ajustar textos al ancho del cartel
+document.fonts.ready.then(()=>document.querySelectorAll('.fit').forEach(t=>{const m=+t.dataset.max;let f=+t.getAttribute('font-size');
+ while(t.getComputedTextLength()>m&&f>20){f-=2;t.setAttribute('font-size',f)}}));
+</script></body></html>
