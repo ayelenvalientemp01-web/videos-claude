@@ -178,12 +178,12 @@ def main(alto, nombre):
     im.alpha_composite(lg, (M, top * K))
 
     # etiqueta
-    et = f("Poppins-SemiBold.ttf", 21 if historia else 19)
+    et = f("Poppins-SemiBold.ttf", 27 if historia else 25)
     ex = M + lg.width + 34 * K
     ey = top + (lg.height / K) / 2
-    d.text((ex, (ey - 4) * K), "FIESTAS DE FIN DE AÑO", font=et, fill=AMARILLO, anchor="ls")
-    d.text((ex, (ey + 28) * K), "Días sin atención en oficina",
-           font=f("Poppins-Regular.ttf", 22 if historia else 20), fill=(200, 204, 235), anchor="ls")
+    d.text((ex, (ey - 8) * K), "FIESTAS DE FIN DE AÑO", font=et, fill=AMARILLO, anchor="ls")
+    d.text((ex, (ey + 34) * K), "Días sin atención en oficina",
+           font=f("Poppins-Regular.ttf", 28 if historia else 26), fill=(214, 218, 245), anchor="ls")
 
     # título
     tam = 92 if historia else 80
