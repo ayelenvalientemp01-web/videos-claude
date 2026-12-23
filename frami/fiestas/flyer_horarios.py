@@ -152,53 +152,69 @@ def tarjeta(im, x0, y0, x1, y1, titulo, icono, filas):
                 d.line((xx, ly, xx + 5 * K, ly), fill=(214, 216, 230), width=2 * K)
 
 
-def main():
+def main(alto, nombre):
+    global H
+    H = alto * K
+    historia = alto > 1080
     im = fondo()
     decoracion(im)
     d = ImageDraw.Draw(im)
+    if historia:
+        # eco de la decoración abajo a la izquierda
+        capa = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        dc = ImageDraw.Draw(capa)
+        cx, cy = -60 * K, H + 60 * K
+        for j, r in enumerate((330, 410, 490)):
+            dc.ellipse((cx - r * K, cy - r * K, cx + r * K, cy + r * K),
+                       outline=(255, 255, 255, 22 - j * 5), width=2 * K)
+        for (x, y, r, a) in [(150, 1720, 22, 255), (92, 1640, 9, 170), (236, 1792, 7, 150)]:
+            destello(dc, x * K, y * K, r * K, AMARILLO + (a,))
+        im.alpha_composite(capa)
+        d = ImageDraw.Draw(im)
 
+    top = 270 if historia else 72
     # logo original, sin alterar proporciones
-    lg = logo(150 * K)
-    im.alpha_composite(lg, (M, 62 * K))
+    lg = logo((170 if historia else 150) * K)
+    im.alpha_composite(lg, (M, top * K))
 
     # etiqueta
-    et = f("Poppins-SemiBold.ttf", 19)
+    et = f("Poppins-SemiBold.ttf", 21 if historia else 19)
     ex = M + lg.width + 34 * K
-    d.text((ex, 112 * K), "FIESTAS DE FIN DE AÑO", font=et, fill=AMARILLO, anchor="ls")
-    d.text((ex, 142 * K), "Días sin atención en oficina", font=f("Poppins-Regular.ttf", 20),
-           fill=(200, 204, 235), anchor="ls")
+    ey = top + (lg.height / K) / 2
+    d.text((ex, (ey - 4) * K), "FIESTAS DE FIN DE AÑO", font=et, fill=AMARILLO, anchor="ls")
+    d.text((ex, (ey + 28) * K), "Días sin atención en oficina",
+           font=f("Poppins-Regular.ttf", 22 if historia else 20), fill=(200, 204, 235), anchor="ls")
 
     # título
-    ty = 318 * K
-    d.text((M - 4 * K, ty), "Horarios de", font=f("Poppins-Bold.ttf", 78), fill=BLANCO, anchor="ls")
-    d.text((M - 4 * K, ty + 88 * K), "las fiestas", font=f("Poppins-ExtraBold.ttf", 78),
-           fill=AMARILLO, anchor="ls")
-    tw = d.textlength("las fiestas", font=f("Poppins-ExtraBold.ttf", 78))
-    d.rounded_rectangle((M + tw + 4 * K, ty + 68 * K, M + tw + 22 * K, ty + 86 * K), 4 * K, fill=ROJO)
+    tam = 92 if historia else 80
+    ty = (640 if historia else 370) * K
+    d.text((M - 4 * K, ty), "Horarios de", font=f("Poppins-Bold.ttf", tam), fill=BLANCO, anchor="ls")
+    fa = f("Poppins-ExtraBold.ttf", tam)
+    d.text((M - 4 * K, ty + tam * 1.12 * K), "las fiestas", font=fa, fill=AMARILLO, anchor="ls")
+    tw = d.textlength("las fiestas", font=fa)
+    q = tam / 78
+    yb = ty + tam * 1.12 * K
+    d.rounded_rectangle((M + tw + 4 * K, yb - 20 * q * K, M + tw + (4 + 18 * q) * K, yb - 2 * q * K),
+                        4 * K, fill=ROJO)
 
-    # tarjetas
-    gap = 28 * K
-    cw = (W - 2 * M - gap) / 2
-    y0, y1 = 470 * K, 852 * K
-    tarjeta(im, M, y0, M + cw, y1, "NAVIDAD", icono_bola,
-            [("24", "DICIEMBRE", "Jueves"), ("25", "DICIEMBRE", "Viernes")])
-    tarjeta(im, M + cw + gap, y0, W - M, y1, "AÑO NUEVO", icono_copas,
-            [("31", "DICIEMBRE", "Jueves"), ("01", "ENERO", "Viernes")])
+    nav = [("24", "DICIEMBRE", "Jueves"), ("25", "DICIEMBRE", "Viernes")]
+    ano = [("31", "DICIEMBRE", "Jueves"), ("01", "ENERO", "Viernes")]
+    if historia:
+        tarjeta(im, M, 830 * K, W - M, 1220 * K, "NAVIDAD", icono_bola, nav)
+        tarjeta(im, M, 1264 * K, W - M, 1654 * K, "AÑO NUEVO", icono_copas, ano)
+    else:
+        gap = 28 * K
+        cw = (W - 2 * M - gap) / 2
+        y0, y1 = 528 * K, 990 * K
+        tarjeta(im, M, y0, M + cw, y1, "NAVIDAD", icono_bola, nav)
+        tarjeta(im, M + cw + gap, y0, W - M, y1, "AÑO NUEVO", icono_copas, ano)
 
-    # saludo
-    d = ImageDraw.Draw(im)
-    sy = 930 * K
-    d.rounded_rectangle((M, sy - 26 * K, M + 6 * K, sy + 58 * K), 3 * K, fill=AMARILLO)
-    d.text((M + 28 * K, sy), "¡Felices fiestas!", font=f("Poppins-Bold.ttf", 34), fill=BLANCO, anchor="lm")
-    d.text((M + 28 * K, sy + 44 * K),
-           "Gracias por confiar en nosotros. Te deseamos un 2027 lleno de tranquilidad.",
-           font=f("Poppins-Regular.ttf", 21), fill=(206, 210, 238), anchor="lm")
-
-    out = im.convert("RGB").resize((1080, 1080), Image.LANCZOS)
-    ruta = os.path.join(SALIDA, "frami_horarios_fiestas.png")
+    out = im.convert("RGB").resize((1080, alto), Image.LANCZOS)
+    ruta = os.path.join(SALIDA, nombre)
     out.save(ruta)
     print(ruta)
 
 
 if __name__ == "__main__":
-    main()
+    main(1080, "frami_horarios_fiestas.png")
+    main(1920, "frami_horarios_fiestas_historia.png")
