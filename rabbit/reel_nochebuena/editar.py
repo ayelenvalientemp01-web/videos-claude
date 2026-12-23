@@ -25,6 +25,7 @@ TOMAS = [
     ("clip", "c_abrazo", 2.4, None, None),
     ("foto", "p25", 2.4, "cover", .50),
     ("clip", "c_nene", 2.6, None, None),
+    ("foto", "p08", 2.4, "cover", .55),     # Papá Noel con la nena
     ("foto", "p17", 2.4, "fit", None),
     ("foto", "p26", 2.7, "fit", None),      # mesas: amigos y familias
     ("foto", "p28", 2.4, "fit", None),
@@ -32,7 +33,7 @@ TOMAS = [
     ("clip", "c_banda", 2.5, None, None),   # música en vivo
     ("foto", "p13", 2.5, "fit", None),
     ("clip", "c_banda2", 2.4, None, None),
-    ("foto", "p22", 2.9, "fit", None),      # el equipo de Rabbit con Papá y Mamá Noel
+    ("foto", "p16", 2.9, "fit", None),      # los dueños y el equipo de Rabbit con Papá y Mamá Noel
     ("outro", "outro", 4.6, None, None),
 ]
 # inicio de cada toma (se solapan XF segundos)
@@ -69,9 +70,9 @@ TEXTOS = [
     (tarjeta("Así vivimos", "la Navidad en Rabbit", s2=92), rango(0, 0, .35, .05), 255),
     (tarjeta("nos visitaron", "Papá y Mamá Noel", s2=98), rango(1, 2), 1270),
     (tarjeta("con la", "Caja de los Deseos", "PARA LOS MÁS CHICOS", s2=96), rango(5, 6), 1335),
-    (tarjeta("comida entre", "amigos y en familia", s2=92), rango(11, 13), 255),
-    (tarjeta("y mucha", "música en vivo", s2=104), rango(14, 16), 255),
-    (tarjeta("gracias por", "acompañarnos", s2=104), rango(17, 17, .3, .1), 255),
+    (tarjeta("comida entre", "amigos y en familia", s2=92), rango(12, 14), 255),
+    (tarjeta("y mucha", "música en vivo", s2=104), rango(15, 17), 255),
+    (tarjeta("gracias por", "acompañarnos", s2=104), rango(18, 18, .3, .1), 255),
 ]
 TXT_Y = 255
 
