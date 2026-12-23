@@ -165,7 +165,7 @@ def main():
     im = fondo()
 
     lg = logo(250 * K)
-    im.alpha_composite(lg, (M - 10 * K, 28 * K))
+    im.alpha_composite(lg, (W - M - lg.width + 10 * K, 28 * K))
 
     # titular grande
     fh = f("Poppins-ExtraBold.ttf", 66)
