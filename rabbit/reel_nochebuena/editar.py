@@ -15,7 +15,7 @@ CREMA, ORO = (251, 240, 228), (246, 213, 138)
 
 # ---------------- tomas: (tipo, archivo, duración, modo, centro_x) ----------------
 TOMAS = [
-    ("foto", "p21", 3.3, "cover", .47),     # Papá y Mamá Noel señalando el cartel de Rabbit
+    ("foto", "p30", 3.4, "medio", .52),      # Papá y Mamá Noel con los chicos frente al cartel de Rabbit
     ("foto", "p09", 2.5, "cover", .50),
     ("clip", "c_mama", 2.4, None, None),
     ("foto", "p14", 2.4, "cover", .55),
@@ -23,8 +23,10 @@ TOMAS = [
     ("foto", "p15", 2.9, "cover", .50),     # caja de los deseos
     ("foto", "p18", 2.4, "cover", .42),
     ("clip", "c_abrazo", 2.4, None, None),
+    ("foto", "p12", 2.4, "cover", .56),     # Papá y Mamá Noel con los dos nenes
     ("foto", "p25", 2.4, "cover", .50),
     ("clip", "c_nene", 2.6, None, None),
+    ("clip", "c_kids", 2.8, None, None),    # zona kids
     ("foto", "p08", 2.4, "cover", .55),     # Papá Noel con la nena
     ("foto", "p17", 2.4, "fit", None),
     ("foto", "p26", 2.7, "fit", None),      # mesas: amigos y familias
@@ -70,9 +72,9 @@ TEXTOS = [
     (tarjeta("Así vivimos", "la Navidad en Rabbit", s2=92), rango(0, 0, .35, .05), 255),
     (tarjeta("nos visitaron", "Papá y Mamá Noel", s2=98), rango(1, 2), 1270),
     (tarjeta("con la", "Caja de los Deseos", "PARA LOS MÁS CHICOS", s2=96), rango(5, 6), 1335),
-    (tarjeta("comida entre", "amigos y en familia", s2=92), rango(12, 14), 255),
-    (tarjeta("y mucha", "música en vivo", s2=104), rango(15, 17), 255),
-    (tarjeta("gracias por", "acompañarnos", s2=104), rango(18, 18, .3, .1), 255),
+    (tarjeta("comida entre", "amigos y en familia", s2=92), rango(14, 16), 255),
+    (tarjeta("y mucha", "música en vivo", s2=104), rango(17, 19), 255),
+    (tarjeta("gracias por", "acompañarnos", s2=104), rango(20, 20, .3, .1), 255),
 ]
 TXT_Y = 255
 
@@ -87,13 +89,15 @@ def cubrir(im, cx):
     im = im.resize((w, h), Image.LANCZOS); x0 = int(min(max(cx * w - W / 2, 0), w - W)); y0 = (h - H) // 2
     return im.crop((x0, y0, x0 + W, y0 + H))
 
-def encajar(im):
+def encajar(im, alto=None, cx=.5):
     """foto completa al ancho, con el fondo desenfocado de la misma foto."""
     fondo = cubrir(im, .5).filter(ImageFilter.GaussianBlur(40))
     fondo = Image.blend(fondo, Image.new("RGB", (W, H), (20, 4, 4)), 0.45)
-    s = W / im.width; h = int(im.height * s)
+    s = W / im.width if alto is None else alto / im.height; h = int(im.height * s)
     if h > H - 300: s = (H - 300) / im.height; h = H - 300
     w = int(im.width * s); f = im.resize((w, h), Image.LANCZOS)
+    if w > W:
+        x0 = int(min(max(cx * w - W / 2, 0), w - W)); f = f.crop((x0, 0, x0 + W, h)); w = W
     y = (H - h) // 2 + 60
     sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).rectangle(((W - w) // 2, y + 18, (W + w) // 2, y + h + 18), fill=(0, 0, 0, 150))
     fondo = Image.alpha_composite(fondo.convert("RGBA"), sh.filter(ImageFilter.GaussianBlur(24))).convert("RGB")
@@ -103,7 +107,7 @@ BASE = {}
 for k, (tipo, nombre, d, modo, cx) in enumerate(TOMAS):
     if tipo == "foto":
         im = Image.open(f"{AQUI}/fotos/{nombre}.jpg").convert("RGB")
-        im = cubrir(im, cx) if modo == "cover" else encajar(im)
+        im = cubrir(im, cx) if modo == "cover" else encajar(im, 1300, cx) if modo == "medio" else encajar(im)
         BASE[k] = im.resize((int(W * 1.1), int(H * 1.1)), Image.LANCZOS)   # margen para el zoom lento
     elif tipo == "outro":
         BASE[k] = Image.open(f"{AQUI}/outro/outro.png").convert("RGB").resize((int(W * 1.1), int(H * 1.1)), Image.LANCZOS)
