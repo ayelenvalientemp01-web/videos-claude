@@ -37,17 +37,23 @@
 <g id="ramasAtras"></g>
 
 <!-- mensaje -->
-<g text-anchor="middle" font-family="Montserrat" font-weight="900" style="filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))">
- <text class="fit" data-max="800" x="540" y="395" font-size="50" font-weight="800" letter-spacing="2" fill="#fff">DESDE RABBIT TE DESEAMOS UNA</text>
- <text class="fit" data-max="940" x="540" y="530" font-size="130" letter-spacing="-2" fill="#e3262b">FELIZ NOCHEBUENA</text>
- <text class="fit" data-max="780" x="540" y="660" font-size="50" font-weight="800" letter-spacing="2" fill="#fff">TE RECORDAMOS QUE HOY</text>
- <text class="fit" data-max="800" x="540" y="790" font-size="120" fill="#fff">JUEVES 24</text>
- <text class="fit" data-max="900" x="540" y="930" font-size="140" letter-spacing="-2" fill="#e3262b">NO ABRIMOS</text>
+<g text-anchor="middle">
+ <!-- saludo -->
+ <text class="fit" data-max="760" x="540" y="335" font-family="Montserrat" font-weight="800" font-size="42" letter-spacing="5" fill="url(#gold)" style="filter:drop-shadow(0 4px 8px rgba(0,0,0,.7))">DESDE RABBIT TE DESEAMOS UNA</text>
+ <text x="540" y="500" font-family="Ephesis" font-size="200" fill="#fff" style="filter:drop-shadow(0 6px 14px rgba(0,0,0,.7))">Feliz</text>
+ <text class="fit" data-max="960" x="540" y="640" font-family="Montserrat" font-weight="900" font-size="170" letter-spacing="-3" fill="#e3262b" style="filter:drop-shadow(0 0 22px rgba(255,40,40,.55)) drop-shadow(0 8px 12px rgba(0,0,0,.75))">NOCHEBUENA</text>
+ <g id="orn2"></g>
+ <!-- información -->
+ <g font-family="Montserrat" font-weight="900" style="filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))">
+ <text class="fit" data-max="700" x="540" y="790" font-size="42" font-weight="800" letter-spacing="2" fill="#fff">TE RECORDAMOS QUE HOY</text>
+ <text class="fit" data-max="700" x="540" y="895" font-size="100" fill="#fff">JUEVES 24</text>
+ <text class="fit" data-max="780" x="540" y="1012" font-size="116" letter-spacing="-2" fill="#e3262b">NO ABRIMOS</text>
  <g id="orn"></g>
- <text class="fit" data-max="780" x="540" y="1112" font-size="50" font-weight="800" letter-spacing="2" fill="#fff">TE ESPERAMOS EL</text>
- <text class="fit" data-max="800" x="540" y="1240" font-size="120" fill="#fff">VIERNES 25</text>
- <text class="fit" data-max="900" x="540" y="1370" font-size="126" letter-spacing="-2" fill="#e3262b">DESDE LAS 19 HS</text>
- <text class="fit" data-max="780" x="540" y="1440" font-size="36" font-weight="800" letter-spacing="5" fill="#fff">EN NUESTRO HORARIO HABITUAL</text>
+ <text class="fit" data-max="700" x="540" y="1160" font-size="42" font-weight="800" letter-spacing="2" fill="#fff">TE ESPERAMOS EL</text>
+ <text class="fit" data-max="700" x="540" y="1265" font-size="100" fill="#fff">VIERNES 25</text>
+ <text class="fit" data-max="780" x="540" y="1380" font-size="110" letter-spacing="-2" fill="#e3262b">DESDE LAS 19 HS</text>
+ <text class="fit" data-max="700" x="540" y="1440" font-size="32" font-weight="800" letter-spacing="5" fill="#fff">EN NUESTRO HORARIO HABITUAL</text>
+ </g>
 </g>
 <!-- logo con gorro -->
 <g filter="url(#sh)"><image href="icono.png" x="435" y="1485" width="210" height="295"/></g>
@@ -141,7 +147,11 @@ el('defs',{},$('s')).innerHTML='<filter id="gl" x="-200%" y="-200%" width="500%"
  for(let i=0;i<70;i++){const a=r2()*Math.PI*2,d=Math.pow(r2(),1.5)*240;el('circle',{cx:300+r2()*480,cy:-100,r:.8+r2()*2,fill:'#f6d58a',opacity:(.25+r2()*.6).toFixed(2)},D);}
 }
 // ornamento divisor
-{const o=$('orn');el('path',{d:'M250 1030 H490 M590 1030 H830',stroke:'#f6d58a','stroke-width':3,'stroke-linecap':'round',opacity:.85},o);
+function orn(o,y,x1,x2){el('path',{d:`M${x1} ${y} H490 M590 ${y} H${x2}`,stroke:'#f6d58a','stroke-width':3,'stroke-linecap':'round',opacity:.85},o);
+ const r=20,w=2.2,x=540;el('path',{d:`M${x} ${y-r} L${x+w} ${y-w} L${x+r} ${y} L${x+w} ${y+w} L${x} ${y+r} L${x-w} ${y+w} L${x-r} ${y} L${x-w} ${y-w}Z`,fill:'#f6d58a'},o);
+ [[x1,y],[x2,y]].forEach(([cx,cy])=>el('circle',{cx,cy,r:5,fill:'#f6d58a'},o));}
+orn($('orn'),1085,290,790);orn($('orn2'),705,200,880);
+if(0){const o=$('orn');el('path',{d:'M250 1030 H490 M590 1030 H830',stroke:'#f6d58a','stroke-width':3,'stroke-linecap':'round',opacity:.85},o);
  const r=20,w=2.2,x=540,y=1030;el('path',{d:`M${x} ${y-r} L${x+w} ${y-w} L${x+r} ${y} L${x+w} ${y+w} L${x} ${y+r} L${x-w} ${y+w} L${x-r} ${y} L${x-w} ${y-w}Z`,fill:'#f6d58a'},o);
  [[250,1030],[830,1030]].forEach(([cx,cy])=>el('circle',{cx,cy,r:5,fill:'#f6d58a'},o));}
 // ajustar textos al ancho del cartel
