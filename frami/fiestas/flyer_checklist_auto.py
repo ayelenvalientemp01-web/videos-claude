@@ -29,6 +29,7 @@ ITEMS = [
     ("01", [("Verificá que tengas el", 0), ("seguro pago.", 1)], True, "pago"),
     ("02", [("Comprobá la", 0), ("vigencia de la póliza", 1),
             ("en la tarjeta de circulación.", 0)], True, "escudo"),
+    ("03", [("Tené a mano tu", 0), ("tarjeta del seguro.", 1)], False, "tarjeta"),
     ("04", [("Verificá que el auto", 0), ("esté en condiciones.", 1)], False, "auto"),
 ]
 
@@ -193,7 +194,7 @@ def main(alto, nombre):
 
     # titular grande
     fh = f("Poppins-ExtraBold.ttf", 72 if hist else 66)
-    y1 = (790 if hist else 432) * K
+    y1 = (720 if hist else 432) * K
     y2 = y1 + (82 if hist else 74) * K
     for (txt, y) in (("¿Vas a ocupar el auto", y1), ("estas fiestas?", y2)):
         sombra_texto(im, (M - 3 * K, y), txt, fh)
@@ -213,17 +214,17 @@ def main(alto, nombre):
     # checklist
     gap = 18 * K
     if hist:
-        th = 160 * K
+        th = 150 * K
         gy = py + ph + 36 * K
         for k, (num, partes, clave, kind) in enumerate(ITEMS):
             y0 = gy + k * (th + gap)
             tile(im, M, y0, W - M, y0 + th, num, partes, clave, kind)
-        cy = gy + 3 * th + 2 * gap + 66 * K
+        cy = gy + 4 * th + 3 * gap + 66 * K
     else:
         tw2 = (W - 2 * M - gap) / 2
         th = 132 * K
         gy = 636 * K
-        pos = [(0, 0), (1, 0), (0.5, 1)]
+        pos = [(0, 0), (1, 0), (0, 1), (1, 1)]
         for (num, partes, clave, kind), (cx, cy) in zip(ITEMS, pos):
             x0 = M + cx * (tw2 + gap)
             y0 = gy + cy * (th + gap)
