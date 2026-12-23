@@ -182,7 +182,7 @@ def main(alto, nombre):
     ex = M + lg.width + 34 * K
     ey = top + (lg.height / K) / 2
     d.text((ex, (ey - 8) * K), "FIESTAS DE FIN DE AÑO", font=et, fill=AMARILLO, anchor="ls")
-    d.text((ex, (ey + 34) * K), "Días sin atención en oficina",
+    d.text((ex, (ey + 34) * K), "Días sin atención en la oficina",
            font=f("Poppins-Regular.ttf", 28 if historia else 26), fill=(214, 218, 245), anchor="ls")
 
     # título
@@ -191,11 +191,6 @@ def main(alto, nombre):
     d.text((M - 4 * K, ty), "Horarios de", font=f("Poppins-Bold.ttf", tam), fill=BLANCO, anchor="ls")
     fa = f("Poppins-ExtraBold.ttf", tam)
     d.text((M - 4 * K, ty + tam * 1.12 * K), "las fiestas", font=fa, fill=AMARILLO, anchor="ls")
-    tw = d.textlength("las fiestas", font=fa)
-    q = tam / 78
-    yb = ty + tam * 1.12 * K
-    d.rounded_rectangle((M + tw + 4 * K, yb - 20 * q * K, M + tw + (4 + 18 * q) * K, yb - 2 * q * K),
-                        4 * K, fill=ROJO)
 
     nav = [("24", "DICIEMBRE", "Jueves"), ("25", "DICIEMBRE", "Viernes")]
     ano = [("31", "DICIEMBRE", "Jueves"), ("01", "ENERO", "Viernes")]
