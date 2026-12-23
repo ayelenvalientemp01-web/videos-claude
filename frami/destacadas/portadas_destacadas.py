@@ -117,6 +117,23 @@ def ubicacion(d, col, acento):
     d.arc((CX - 150 * K, CY + 210 * K, CX + 150 * K, CY + 300 * K), 20, 160, fill=col, width=int(LW * 0.7))
 
 
+def portada_logo(nombre, archivo, ancho):
+    im = fondo()
+    lg = Image.open(os.path.join(AQUI, "..", "recursos", "destacadas", archivo)).convert("RGBA")
+    w = int(ancho * K)
+    lg = lg.resize((w, round(lg.height * w / lg.width)), Image.LANCZOS)
+    s = Image.new("RGBA", im.size, (0, 0, 20, 0))
+    a = Image.new("L", im.size, 0)
+    a.paste(lg.getchannel("A"), (int(CX - lg.width / 2), int(CY - lg.height / 2)))
+    s.putalpha(a.filter(ImageFilter.GaussianBlur(22 * K)).point(lambda v: v * 0.45))
+    im.alpha_composite(s, (0, 14 * K))
+    im.alpha_composite(lg, (int(CX - lg.width / 2), int(CY - lg.height / 2)))
+    ruta = os.path.join(SALIDA, f"destacada_{nombre}.png")
+    im.convert("RGB").resize((1080, 1920), Image.LANCZOS).save(ruta)
+    print(ruta)
+    return ruta
+
+
 def portada(nombre, icono):
     im = fondo()
     sombra(im, lambda d, c: icono(d, c, c) if icono is not pagos else icono(d, c, None))
@@ -148,6 +165,6 @@ def vista_previa(rutas, nombres):
 
 
 if __name__ == "__main__":
-    rutas = [portada("horarios", reloj), portada("rapipago", pagos), portada("seguros", escudo),
+    rutas = [portada("horarios", reloj), portada_logo("rapipago", "logo_rapipago.png", 620), portada("seguros", escudo),
              portada("ubicacion", ubicacion)]
     vista_previa(rutas, ["Horarios", "Rapipago", "Seguros", "Ubicación"])
