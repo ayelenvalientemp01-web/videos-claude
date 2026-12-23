@@ -35,7 +35,7 @@ TOMAS = [
     ("foto", "p13", 2.5, "fit", None),
     ("clip", "c_banda2", 2.4, None, None),
     ("foto", "p16", 2.9, "fit", None),      # los dueños y el equipo de Rabbit con Papá y Mamá Noel
-    ("outro", "outro", 4.6, None, None),
+    ("outro", "outro", 5.6, None, None),
 ]
 # inicio de cada toma (se solapan XF segundos)
 INI = []; t = 0.0
@@ -108,8 +108,6 @@ for k, (tipo, nombre, d, modo, cx) in enumerate(TOMAS):
         im = Image.open(f"{AQUI}/fotos/{nombre}.jpg").convert("RGB")
         im = cubrir(im, cx) if modo == "cover" else encajar(im, 1300, cx) if modo == "medio" else encajar(im)
         BASE[k] = im.resize((int(W * 1.1), int(H * 1.1)), Image.LANCZOS)   # margen para el zoom lento
-    elif tipo == "outro":
-        BASE[k] = Image.open(f"{AQUI}/outro/outro.png").convert("RGB").resize((int(W * 1.1), int(H * 1.1)), Image.LANCZOS)
 
 def kenburns(k, u):
     """zoom lento hacia adentro o afuera (alternado), con un leve paneo."""
@@ -162,15 +160,107 @@ def destello(r):
 DEST = {r: destello(r) for r in (8, 12, 18, 26)}
 PUNTOS = [(250, 300, 18), (835, 285, 26), (880, 420, 12), (205, 470, 12), (540, 222, 8), (760, 520, 8)]
 
+
+# ---------------- cierre animado: el logo entra con rebote, cae el gorro, aparecen los textos ----------------
+def _capa(n): return Image.open(f"{AQUI}/outro/capas/{n}.png").convert("RGBA")
+CAP = {n: _capa(n) for n in ("fondo", "ramas", "luces", "logo", "gorro", "destellos", "feliz", "noche", "gracias", "delante")}
+def _recorte(im):
+    b = im.getbbox(); return im.crop(b), b
+LOGO, LB = _recorte(CAP["logo"]); GORRO, GB = _recorte(CAP["gorro"])
+LC = ((LB[0] + LB[2]) / 2, (LB[1] + LB[3]) / 2)
+def back(x, c=1.9):
+    x = min(max(x, 0), 1); return 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2
+def rebote(x):
+    x = min(max(x, 0), 1); n, d = 7.5625, 2.75
+    if x < 1 / d: return n * x * x
+    if x < 2 / d: x -= 1.5 / d; return n * x * x + .75
+    if x < 2.5 / d: x -= 2.25 / d; return n * x * x + .9375
+    x -= 2.625 / d; return n * x * x + .984375
+def pegar(fr, im, a, dx, dy):
+    """pega una capa a pantalla completa desplazada (dx, dy), recortando lo que sale."""
+    if a <= .01: return
+    im = alfa(im, a) if a < .999 else im
+    c = Image.new("RGBA", (W, H), (0, 0, 0, 0)); c.paste(im, (int(dx), int(dy))); fr.alpha_composite(c)
+yo, xo = np.mgrid[0:H, 0:W]; DIST = np.hypot(xo - LC[0], yo - LC[1]).astype(np.float32)
+CHISPAS = [dict(ang=q * 2 * np.pi / 14 + rng.uniform(-.2, .2), v=rng.uniform(260, 420), r=int(rng.choice([8, 12, 18]))) for q in range(14)]
+
+def cierre(tl, previo):
+    # fondo rojo que se abre en círculo desde el centro sobre la última foto
+    z = 1.06 - 0.06 * ease(tl / 4.5); w_, h_ = W / z, H / z
+    fr = CAP["fondo"].convert("RGB").resize((W, H), Image.BICUBIC, box=((W - w_) / 2, (H - h_) / 2, (W + w_) / 2, (H + h_) / 2)).convert("RGBA")
+    r = ease(tl / .9) * 1500
+    if r < 1500:
+        m = np.clip((r - DIST) / 90.0, 0, 1)
+        fr = Image.composite(fr, previo.convert("RGBA"), Image.fromarray((m * 255).astype(np.uint8)))
+        # aro de luz dorada en el borde del círculo
+        ar = np.asarray(fr).astype(np.float32); k_ = np.exp(-((DIST - r + 40) / 22.0) ** 2) * .85 * (1 - ease((tl - .6) / .3))
+        ar[..., :3] += (np.array(ORO + (255,))[:3] - ar[..., :3]) * k_[..., None]; fr = Image.fromarray(ar.clip(0, 255).astype(np.uint8))
+    pegar(fr, CAP["ramas"], ease((tl - .25) / .5), 0, -320 * (1 - ease((tl - .25) / .9)))
+    lu = ease((tl - .6) / .5) * (0.82 + 0.18 * np.sin(7 * tl))
+    pegar(fr, CAP["luces"], lu, 0, -60 * (1 - ease((tl - .6) / .7)))
+    # brillo suave detrás del logo cuando cae
+    g = ease((tl - .9) / .3) * (1 - ease((tl - 1.4) / 1.2)) * .55 + .18 * ease((tl - 1.4) / 1.0)
+    if g > .01:
+        ar = np.asarray(fr).astype(np.float32); k_ = np.clip(1 - DIST / 520, 0, 1) ** 2 * g
+        ar[..., :3] += (255 - ar[..., :3]) * k_[..., None] * np.array([.55, .35, .25]); fr = Image.fromarray(ar.clip(0, 255).astype(np.uint8))
+    # logo: entra creciendo con rebote y un leve giro; después flota
+    u = (tl - .55) / .75
+    if u > 0:
+        sc = max(back(u), .01); rot = -14 * (1 - ease(u)); bob = 7 * np.sin(2.4 * (tl - 1.3)) * ease((tl - 1.3) / .4)
+        im = LOGO.resize((max(1, int(LOGO.width * sc)), max(1, int(LOGO.height * sc))), Image.BICUBIC).rotate(rot, Image.BICUBIC, expand=True)
+        # reflejo de luz que cruza el logo
+        sv = (tl - 2.9) / .7
+        if 0 < sv < 1:
+            a_ = np.asarray(im).astype(np.float32); hh, ww = a_.shape[:2]; yy_, xx_ = np.mgrid[0:hh, 0:ww]
+            band = np.clip(1 - np.abs((xx_ + yy_ * .5) - (sv * (ww + hh * .5 + 200) - 100)) / 55, 0, 1) * .6
+            a_[..., :3] += (255 - a_[..., :3]) * band[..., None]; im = Image.fromarray(a_.clip(0, 255).astype(np.uint8))
+        fr.alpha_composite(alfa(im, ease(u * 3)), (int(LC[0] - im.width / 2), int(LC[1] + bob - im.height / 2)))
+        # gorro: cae desde arriba sobre la cabeza del conejo
+        gu = (tl - 1.15) / .65
+        if gu > 0:
+            gx = LC[0] + ((GB[0] + GB[2]) / 2 - LC[0]) * sc; gy = LC[1] + ((GB[1] + GB[3]) / 2 - LC[1]) * sc + bob
+            gy -= 620 * (1 - rebote(gu)); gr = 18 * (1 - ease(gu))
+            gi = GORRO.resize((max(1, int(GORRO.width * sc)), max(1, int(GORRO.height * sc))), Image.BICUBIC).rotate(gr, Image.BICUBIC, expand=True)
+            fr.alpha_composite(alfa(gi, ease(gu * 4)), (int(gx - gi.width / 2), int(gy - gi.height / 2)))
+    # chispas doradas que salen del logo
+    cu = (tl - 1.1) / 1.0
+    if 0 < cu < 1:
+        for c in CHISPAS:
+            d_ = DEST[c["r"]]; dd = 230 + c["v"] * ease(cu); px = LC[0] + np.cos(c["ang"]) * dd; py = LC[1] + np.sin(c["ang"]) * dd * .9
+            fr.alpha_composite(alfa(d_, (1 - cu) ** 1.2), (int(px - d_.width / 2), int(py - d_.height / 2)))
+    # textos
+    fu = (tl - 1.75) / .85
+    if fu > 0:
+        im = CAP["feliz"]
+        if fu < 1:
+            m = np.clip((fu * 1300 - np.arange(W)) / 120.0 + 1, 0, 1).astype(np.float32)
+            a_ = np.asarray(im).copy(); a_[..., 3] = (a_[..., 3] * m[None, :]).astype(np.uint8); im = Image.fromarray(a_)
+        fr.alpha_composite(im)
+    nu = (tl - 2.25) / .6
+    pegar(fr, CAP["noche"], ease(nu), 0, 34 * (1 - ease(nu)))
+    gu2 = (tl - 2.8) / .6
+    pegar(fr, CAP["gracias"], ease(gu2), 0, 24 * (1 - ease(gu2)))
+    tw = ease((tl - 2.0) / .5) * (.55 + .45 * np.sin(5 * tl) ** 2)
+    pegar(fr, CAP["destellos"], tw, 0, 0)
+    pegar(fr, CAP["delante"], ease((tl - .35) / .5), 0, 340 * (1 - ease((tl - .35) / .9)))
+    return fr.convert("RGB")
+
 enc = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                         "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", f"{AQUI}/_video.mp4"], stdin=subprocess.PIPE)
 for f in range(NF):
     t = f / FPS
     act = [k for k in range(len(TOMAS)) if INI[k] - 1e-6 <= t < INI[k] + TOMAS[k][2]]
-    k = act[-1]; fr = toma(k, t)
-    if len(act) > 1:
-        a = ease((t - INI[act[-1]]) / XF); fr = Image.blend(toma(act[0], t), fr, a)
-    es_outro = TOMAS[k][0] == "outro" and len(act) == 1
+    k = act[-1]
+    if TOMAS[k][0] == "outro":
+        tl = t - INI[k]; previo = toma(k - 1, t) if tl < .95 else None
+        if previo is not None:
+            pa = np.asarray(previo).astype(np.float32) * VIG; previo = Image.fromarray(pa.clip(0, 255).astype(np.uint8))
+        fr = cierre(tl, previo)
+    else:
+        fr = toma(k, t)
+        if len(act) > 1:
+            a = ease((t - INI[act[-1]]) / XF); fr = Image.blend(toma(act[0], t), fr, a)
+    es_outro = TOMAS[k][0] == "outro"
     arr = np.asarray(fr).astype(np.float32)
     if not es_outro:
         ta = max([ease((t - a0) / .45) * (1 - ease((t - a1) / .3)) for _, (a0, a1), ty in TEXTOS if ty < 900] + [0])
