@@ -51,7 +51,7 @@ def fondo():
 
 
 def logo(alto):
-    lg = Image.open(os.path.join(AQUI, "..", "recursos", "logo_frami.png")).convert("RGBA")
+    lg = Image.open(os.path.join(AQUI, "..", "recursos", "fiestas", "logo_frami_navidad.png")).convert("RGBA")
     r = alto / lg.height
     return lg.resize((round(lg.width * r), round(alto)), Image.LANCZOS)
 
@@ -164,9 +164,8 @@ def tile(im, x0, y0, x1, y1, num, partes, clave, kind):
 def main():
     im = fondo()
 
-    lg = logo(118 * K)
-    im.alpha_composite(lg, (M, 48 * K))
-    sticker(im, 930 * K, 150 * K, 104 * K)
+    lg = logo(250 * K)
+    im.alpha_composite(lg, (M - 10 * K, 28 * K))
 
     # titular grande
     fh = f("Poppins-ExtraBold.ttf", 66)

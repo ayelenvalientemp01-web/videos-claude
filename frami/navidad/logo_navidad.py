@@ -277,6 +277,7 @@ def armar(L, casa, con_gorro, salida):
     destello(d, ox + 205, oy + 330, 34, ORO_CLARO)
     destello(d, ox + CIRC[0] + CIRC[2] + 110, oy + CIRC[1] - 40, 46, ORO)
 
+    lienzo.crop(lienzo.getbbox()).save(salida.replace(".png", "_transparente.png"))
     N = 2160
     img = fondo(N)
     alto = int(N * 0.80)
