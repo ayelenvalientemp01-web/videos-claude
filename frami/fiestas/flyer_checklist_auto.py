@@ -1,10 +1,10 @@
 """Flyer FRAMI: checklist del seguro antes de usar el auto en las fiestas (1080x1080).
 
+Fondo: foto provista por la clienta (recursos/fiestas/familia_auto.jpg), desenfocada.
 Uso: python3 flyer_checklist_auto.py <dir_fuentes> [salida]
 """
 import math
 import os
-import random
 import sys
 
 import numpy as np
@@ -22,15 +22,14 @@ AZUL_OSC = (5, 7, 44)
 ROJO = (226, 12, 52)
 AMARILLO = (247, 200, 30)
 BLANCO = (255, 255, 255)
-TINTA = (28, 32, 86)
-M = 64 * K
+M = 56 * K
 
 ITEMS = [
-    ([("Verificá que tengas el ", 0), ("seguro pago", 1), (".", 0)], True),
-    ([("Comprobá que tu ", 0), ("póliza esté vigente", 1), (".", 0)], True),
-    ([("Tené a mano tu ", 0), ("tarjeta del seguro", 1), (".", 0)], False),
-    ([("Asegurate de contar con la ", 0), ("información necesaria", 1),
-      ("\n", 0), ("ante cualquier eventualidad.", 0)], False),
+    ("01", [("Verificá que tengas el", 0), ("seguro pago.", 1)], True, "pago"),
+    ("02", [("Comprobá que tu", 0), ("póliza esté vigente.", 1)], True, "escudo"),
+    ("03", [("Tené a mano tu", 0), ("tarjeta del seguro.", 1)], False, "tarjeta"),
+    ("04", [("Asegurate de contar con la", 0), ("información necesaria", 1),
+            ("ante cualquier eventualidad.", 0)], False, "info"),
 ]
 
 
@@ -39,66 +38,16 @@ def f(nombre, tam):
 
 
 def fondo():
-    y, x = np.mgrid[0:H, 0:W].astype(np.float32)
-    t = np.clip(y / H, 0, 1)[..., None]
-    base = np.array(AZUL, np.float32) * (1 - t) + np.array(AZUL_OSC, np.float32) * t
-    d = np.sqrt((x - W * 0.85) ** 2 + (y - H * 0.08) ** 2) / (W * 0.6)
-    g = np.clip(1 - d, 0, 1) ** 2.2 * 0.32
-    base = base * (1 - g[..., None]) + np.array((60, 66, 170), np.float32) * g[..., None]
-    return Image.fromarray(base.astype(np.uint8)).convert("RGBA")
-
-
-def destello(d, cx, cy, r, col):
-    a = r * 0.16
-    pts = []
-    for k in range(8):
-        ang = math.pi / 4 * k - math.pi / 2
-        rr = r if k % 2 == 0 else a
-        pts.append((cx + rr * math.cos(ang), cy + rr * math.sin(ang)))
-    d.polygon(pts, fill=col)
-
-
-def ruta(im):
-    """Ruta en perspectiva, sutil, arriba a la derecha."""
-    capa = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(capa)
-    fx, fy = 860 * K, 40 * K          # punto de fuga
-    bx, by = 1080 * K, 470 * K        # centro de la ruta en el borde
-    ancho = 300 * K
-    izq = (bx - ancho / 2, by)
-    der = (bx + ancho / 2, by)
-    d.polygon([(fx - 4 * K, fy), (fx + 4 * K, fy), der, izq], fill=(255, 255, 255, 16))
-    d.line([(fx - 4 * K, fy), izq], fill=(255, 255, 255, 60), width=3 * K)
-    d.line([(fx + 4 * K, fy), der], fill=(255, 255, 255, 60), width=3 * K)
-    # líneas centrales discontinuas, más grandes al acercarse
-    n = 9
-    for i in range(n):
-        t0 = (i / n) ** 1.7
-        t1 = ((i + 0.55) / n) ** 1.7
-        p0 = (fx + (bx - fx) * t0, fy + (by - fy) * t0)
-        p1 = (fx + (bx - fx) * t1, fy + (by - fy) * t1)
-        w = max(2, int((2 + 12 * t1) * K))
-        d.line([p0, p1], fill=AMARILLO + (int(90 + 140 * t1),), width=w)
-    # degradado para que la ruta se funda con el fondo
-    capa = capa.filter(ImageFilter.GaussianBlur(0.6 * K))
-    y = np.arange(H, dtype=np.float32)[:, None]
-    fade = np.clip(1 - (y - 330 * K) / (140 * K), 0, 1) * np.clip((y - 20 * K) / (80 * K), 0, 1)
-    a = np.asarray(capa.split()[3], np.float32) * fade
-    capa.putalpha(Image.fromarray(a.astype(np.uint8)))
-    im.alpha_composite(capa)
-    # destellos festivos
-    capa = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(capa)
-    for (x, y0, r, al, col) in [(985, 96, 22, 240, AMARILLO), (1030, 170, 9, 190, BLANCO),
-                                (760, 128, 8, 160, BLANCO), (930, 300, 7, 150, AMARILLO)]:
-        destello(d, x * K, y0 * K, r * K, col + (al,))
-    random.seed(7)
-    for _ in range(26):
-        x = random.uniform(700, 1060) * K
-        yy = random.uniform(20, 400) * K
-        rr = random.uniform(1.2, 2.4) * K
-        d.ellipse((x - rr, yy - rr, x + rr, yy + rr), fill=(255, 255, 255, random.randint(40, 100)))
-    im.alpha_composite(capa)
+    im = Image.open(os.path.join(AQUI, "..", "recursos", "fiestas", "familia_auto.jpg")).convert("RGB")
+    # recorte cuadrado centrado en la familia y los regalos
+    im = im.crop((70, 0, 470, 400)).resize((W, H), Image.LANCZOS)
+    im = im.filter(ImageFilter.GaussianBlur(5 * K))
+    a = np.asarray(im, np.float32)
+    y = np.arange(H, dtype=np.float32)[:, None, None] / H
+    # velo azul: suave arriba, fuerte abajo donde va la info
+    v = 0.30 + 0.62 * np.clip((y - 0.18) / 0.45, 0, 1) ** 1.2
+    out = a * (1 - v) + np.array(AZUL_OSC, np.float32) * v
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).convert("RGBA")
 
 
 def logo(alto):
@@ -107,107 +56,157 @@ def logo(alto):
     return lg.resize((round(lg.width * r), round(alto)), Image.LANCZOS)
 
 
-def check(d, cx, cy, r, relleno):
-    if relleno:
-        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=ROJO)
-        col = BLANCO
-    else:
-        d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=AZUL, width=3 * K)
-        col = AZUL
-    w = int(4.2 * K)
-    d.line([(cx - r * 0.42, cy + r * 0.02), (cx - r * 0.1, cy + r * 0.34),
-            (cx + r * 0.46, cy - r * 0.32)], fill=col, width=w, joint="curve")
+def sombra_texto(im, xy, txt, fn, anchor="ls", blur=10, alpha=150):
+    s = Image.new("L", im.size, 0)
+    ImageDraw.Draw(s).text((xy[0], xy[1] + 4 * K), txt, font=fn, fill=alpha, anchor=anchor)
+    s = s.filter(ImageFilter.GaussianBlur(blur * K))
+    capa = Image.new("RGBA", im.size, (0, 0, 20, 255))
+    capa.putalpha(s)
+    im.alpha_composite(capa)
 
 
-def texto_mixto(d, x, y, partes, tam, col):
+def sticker(im, cx, cy, r):
+    capa = Image.new("RGBA", (int(r * 2.6), int(r * 2.6)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(capa)
+    c = capa.width / 2
+    # borde dentado tipo sello
+    pts = []
+    n = 28
+    for k in range(n * 2):
+        ang = math.pi * k / n
+        rr = r if k % 2 == 0 else r * 0.93
+        pts.append((c + rr * math.cos(ang), c + rr * math.sin(ang)))
+    d.polygon(pts, fill=ROJO)
+    d.ellipse((c - r * 0.80, c - r * 0.80, c + r * 0.80, c + r * 0.80),
+              outline=(255, 255, 255, 170), width=int(2 * K))
+    d.text((c, c - r * 0.30), "ANTES DE", font=f("Poppins-SemiBold.ttf", 17), fill=BLANCO, anchor="mm")
+    d.text((c, c - r * 0.02), "SALIR", font=f("Poppins-SemiBold.ttf", 17), fill=BLANCO, anchor="mm")
+    d.text((c, c + r * 0.36), "¡REVISÁ!", font=f("Poppins-ExtraBold.ttf", 30), fill=AMARILLO, anchor="mm")
+    capa = capa.rotate(12, resample=Image.BICUBIC)
+    s = Image.new("RGBA", capa.size, (0, 0, 20, 0))
+    s.putalpha(capa.split()[3].point(lambda v: v * 0.5).filter(ImageFilter.GaussianBlur(10 * K)))
+    im.alpha_composite(s, (int(cx - c), int(cy - c + 10 * K)))
+    im.alpha_composite(capa, (int(cx - c), int(cy - c)))
+
+
+def icono(d, kind, cx, cy, r, col):
+    w = int(3.4 * K)
+    if kind == "pago":  # comprobante con tilde
+        d.rounded_rectangle((cx - r * 0.5, cy - r * 0.62, cx + r * 0.5, cy + r * 0.62),
+                            int(r * 0.12), outline=col, width=w)
+        d.line((cx - r * 0.28, cy - r * 0.3, cx + r * 0.28, cy - r * 0.3), fill=col, width=w)
+        d.line([(cx - r * 0.24, cy + r * 0.12), (cx - r * 0.05, cy + r * 0.32),
+                (cx + r * 0.28, cy - r * 0.04)], fill=col, width=w, joint="curve")
+    elif kind == "escudo":
+        pts = [(cx, cy - r * 0.66), (cx + r * 0.55, cy - r * 0.42), (cx + r * 0.5, cy + r * 0.1),
+               (cx, cy + r * 0.68), (cx - r * 0.5, cy + r * 0.1), (cx - r * 0.55, cy - r * 0.42)]
+        d.line(pts + [pts[0]], fill=col, width=w, joint="curve")
+        d.line([(cx - r * 0.22, cy), (cx - r * 0.04, cy + r * 0.2), (cx + r * 0.26, cy - r * 0.16)],
+               fill=col, width=w, joint="curve")
+    elif kind == "tarjeta":
+        d.rounded_rectangle((cx - r * 0.66, cy - r * 0.44, cx + r * 0.66, cy + r * 0.44),
+                            int(r * 0.12), outline=col, width=w)
+        d.line((cx - r * 0.66, cy - r * 0.16, cx + r * 0.66, cy - r * 0.16), fill=col, width=w)
+        d.line((cx - r * 0.42, cy + r * 0.18, cx - r * 0.04, cy + r * 0.18), fill=col, width=w)
+    else:  # info
+        d.ellipse((cx - r * 0.6, cy - r * 0.6, cx + r * 0.6, cy + r * 0.6), outline=col, width=w)
+        d.ellipse((cx - r * 0.07, cy - r * 0.36, cx + r * 0.07, cy - r * 0.22), fill=col)
+        d.line((cx, cy - r * 0.08, cx, cy + r * 0.34), fill=col, width=int(w * 1.1))
+
+
+def envolver(d, partes, ancho, tam):
+    """Arma líneas con palabras normales y en negrita."""
     fr = f("Poppins-Regular.ttf", tam)
     fb = f("Poppins-Bold.ttf", tam)
-    x0 = x
+    lineas, actual, x = [], [], 0
+    esp = d.textlength(" ", font=fr)
     for txt, b in partes:
-        if txt == "\n":
-            x = x0
-            y += tam * 1.42 * K
-            continue
-        fn = fb if b else fr
-        d.text((x, y), txt, font=fn, fill=col, anchor="ls")
-        x += d.textlength(txt, font=fn)
+        for pal in txt.split(" "):
+            fn = fb if b else fr
+            w = d.textlength(pal, font=fn)
+            if actual and x + esp + w > ancho:
+                lineas.append(actual)
+                actual, x = [], 0
+            if actual:
+                x += esp
+            actual.append((pal, fn))
+            x += w
+    lineas.append(actual)
+    return lineas, esp
 
 
-def tarjeta(im, x0, y0, x1, y1):
-    radio = 30 * K
+def tile(im, x0, y0, x1, y1, num, partes, clave, kind):
     s = Image.new("L", im.size, 0)
-    ImageDraw.Draw(s).rounded_rectangle((x0, y0 + 18 * K, x1, y1 + 18 * K), radio, fill=110)
-    s = s.filter(ImageFilter.GaussianBlur(30 * K))
-    sombra = Image.new("RGBA", im.size, (0, 0, 18, 255))
-    sombra.putalpha(s)
-    im.alpha_composite(sombra)
+    ImageDraw.Draw(s).rounded_rectangle((x0, y0 + 10 * K, x1, y1 + 10 * K), 22 * K, fill=120)
+    s = s.filter(ImageFilter.GaussianBlur(16 * K))
+    capa = Image.new("RGBA", im.size, (0, 0, 20, 255))
+    capa.putalpha(s)
+    im.alpha_composite(capa)
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle((x0, y0, x1, y1), radio, fill=BLANCO)
-
-    pad = 30 * K
-    # encabezado de la tarjeta
-    hy = y0 + 54 * K
-    d.text((x0 + pad + 6 * K, hy), "CHECKLIST ANTES DE SALIR", font=f("Poppins-Bold.ttf", 21),
-           fill=AZUL, anchor="lm")
-    d.text((x1 - pad - 6 * K, hy), "4 pasos", font=f("Poppins-Medium.ttf", 19),
-           fill=(130, 134, 170), anchor="rm")
-    d.line((x0 + pad, y0 + 96 * K, x1 - pad, y0 + 96 * K), fill=(228, 230, 240), width=2 * K)
-
-    fy = y0 + 112 * K
-    altos = [80, 80, 80, 104]
-    for (partes, clave), h in zip(ITEMS, altos):
-        h *= K
-        if clave:
-            d.rounded_rectangle((x0 + 16 * K, fy, x1 - 16 * K, fy + h - 10 * K), 18 * K,
-                                fill=(253, 237, 241))
-        cy = fy + (h - 10 * K) / 2
-        check(d, x0 + pad + 30 * K, cy, 21 * K, clave)
-        lineas = 2 if any(t == "\n" for t, _ in partes) else 1
-        ty = cy + 10 * K - (lineas - 1) * 19 * K
-        texto_mixto(d, x0 + pad + 74 * K, ty, partes, 27, TINTA)
-        if clave:
-            fp = f("Poppins-Bold.ttf", 16)
-            tw = d.textlength("CLAVE", font=fp)
-            px1 = x1 - pad - 6 * K
-            px0 = px1 - tw - 30 * K
-            d.rounded_rectangle((px0, cy - 17 * K, px1, cy + 17 * K), 17 * K, fill=ROJO)
-            d.text(((px0 + px1) / 2, cy + 1 * K), "CLAVE", font=fp, fill=BLANCO, anchor="mm")
-        fy += h
+    fondo_t = ROJO if clave else BLANCO
+    tinta = BLANCO if clave else AZUL
+    d.rounded_rectangle((x0, y0, x1, y1), 22 * K, fill=fondo_t)
+    cy = (y0 + y1) / 2
+    r = 32 * K
+    icx = x0 + 22 * K + r
+    d.ellipse((icx - r, cy - r, icx + r, cy + r), fill=BLANCO if clave else (233, 235, 248))
+    icono(d, kind, icx, cy, r, ROJO if clave else AZUL)
+    tx = icx + r + 20 * K
+    tam = 23
+    lh = tam * 1.38 * K
+    y = cy - lh * (len(partes) - 1) / 2 + 9 * K
+    for txt, bold in partes:
+        fn = f("Poppins-Bold.ttf" if bold else "Poppins-Regular.ttf", tam)
+        d.text((tx, y), txt, font=fn, fill=tinta, anchor="ls")
+        y += lh
 
 
 def main():
     im = fondo()
-    ruta(im)
+
+    lg = logo(118 * K)
+    im.alpha_composite(lg, (M, 48 * K))
+    sticker(im, 930 * K, 150 * K, 104 * K)
+
+    # titular grande
+    fh = f("Poppins-ExtraBold.ttf", 66)
+    y1, y2 = 432 * K, 506 * K
+    for (txt, y) in (("¿Vas a ocupar el auto", y1), ("estas fiestas?", y2)):
+        sombra_texto(im, (M - 3 * K, y), txt, fh)
     d = ImageDraw.Draw(im)
+    d.text((M - 3 * K, y1), "¿Vas a ocupar el auto", font=fh, fill=BLANCO, anchor="ls")
+    d.text((M - 3 * K, y2), "estas fiestas?", font=fh, fill=AMARILLO, anchor="ls")
 
-    lg = logo(128 * K)
-    im.alpha_composite(lg, (M, 54 * K))
-    ex = M + lg.width + 30 * K
-    ey = 54 + 128 / 2
-    d.text((ex, (ey - 8) * K), "RECORDATORIO DE FIESTAS", font=f("Poppins-SemiBold.ttf", 24),
-           fill=AMARILLO, anchor="ls")
-    d.text((ex, (ey + 30) * K), "Antes de salir a la ruta", font=f("Poppins-Regular.ttf", 25),
-           fill=(214, 218, 245), anchor="ls")
+    # bajada en franja amarilla
+    fs = f("Poppins-Bold.ttf", 25)
+    t = "¡Antes de salir, revisá que tengas todo en orden!"
+    tw = d.textlength(t, font=fs)
+    py = 552 * K
+    d.rounded_rectangle((M, py, M + tw + 44 * K, py + 52 * K), 26 * K, fill=AMARILLO)
+    d.text((M + 22 * K, py + 27 * K), t, font=fs, fill=AZUL, anchor="lm")
 
-    ft = f("Poppins-Bold.ttf", 56)
-    ty = 290 * K
-    d.text((M - 3 * K, ty), "¿Vas a ocupar el auto", font=ft, fill=BLANCO, anchor="ls")
-    d.text((M - 3 * K, ty + 64 * K), "estas fiestas?", font=ft, fill=BLANCO, anchor="ls")
-    d.text((M - 1 * K, ty + 118 * K), "¡Antes de salir, revisá que tengas todo en orden!",
-           font=f("Poppins-SemiBold.ttf", 29), fill=AMARILLO, anchor="ls")
+    # checklist 2x2
+    gap = 18 * K
+    tw2 = (W - 2 * M - gap) / 2
+    th = 132 * K
+    gy = 636 * K
+    pos = [(0, 0), (1, 0), (0, 1), (1, 1)]
+    for (num, partes, clave, kind), (cx, cy) in zip(ITEMS, pos):
+        x0 = M + cx * (tw2 + gap)
+        y0 = gy + cy * (th + gap)
+        tile(im, x0, y0, x0 + tw2, y0 + th, num, partes, clave, kind)
 
-    tarjeta(im, M, 440 * K, W - M, 912 * K)
-
+    # cierre
     d = ImageDraw.Draw(im)
     cy = 966 * K
-    d.rounded_rectangle((M, cy - 26 * K, M + 6 * K, cy + 54 * K), 3 * K, fill=AMARILLO)
-    d.text((M + 26 * K, cy), "En estas fiestas, viajá tranquilo y disfrutá de cada momento.",
-           font=f("Poppins-Regular.ttf", 25), fill=(222, 226, 248), anchor="lm")
-    fb = f("Poppins-Bold.ttf", 27)
-    t1 = "¡Desde FRAMI te deseamos "
-    d.text((M + 26 * K, cy + 40 * K), t1, font=fb, fill=BLANCO, anchor="lm")
-    d.text((M + 26 * K + d.textlength(t1, font=fb), cy + 40 * K), "felices fiestas!", font=fb,
-           fill=AMARILLO, anchor="lm")
+    d.text((W / 2, cy), "En estas fiestas, viajá tranquilo y disfrutá de cada momento.",
+           font=f("Poppins-Regular.ttf", 24), fill=(226, 230, 250), anchor="ms")
+    fb = f("Poppins-Bold.ttf", 28)
+    a, b = "¡Desde FRAMI te deseamos ", "felices fiestas!"
+    wa, wb = d.textlength(a, font=fb), d.textlength(b, font=fb)
+    x = W / 2 - (wa + wb) / 2
+    d.text((x, cy + 44 * K), a, font=fb, fill=BLANCO, anchor="ls")
+    d.text((x + wa, cy + 44 * K), b, font=fb, fill=AMARILLO, anchor="ls")
 
     out = im.convert("RGB").resize((1080, 1080), Image.LANCZOS)
     ruta_out = os.path.join(SALIDA, "frami_checklist_auto_fiestas.png")
