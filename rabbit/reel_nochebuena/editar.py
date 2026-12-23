@@ -15,12 +15,12 @@ CREMA, ORO = (251, 240, 228), (246, 213, 138)
 
 # ---------------- tomas: (tipo, archivo, duración, modo, centro_x) ----------------
 TOMAS = [
-    ("foto", "p30", 3.4, "medio", .52),      # Papá y Mamá Noel con los chicos frente al cartel de Rabbit
-    ("foto", "p09", 2.5, "cover", .50),
+    ("foto", "p31", 3.4, "fit", None),      # Papá y Mamá Noel con los chicos frente al cartel de Rabbit
+    ("foto", "p09", 2.5, "fit", None),
     ("clip", "c_mama", 2.4, None, None),
-    ("foto", "p14", 2.4, "cover", .55),
+    ("foto", "p14", 2.4, "fit", None),
     ("clip", "c_selfie", 2.6, None, None),
-    ("foto", "p15", 2.9, "cover", .50),     # caja de los deseos
+    ("foto", "p15", 2.9, "fit", None),     # caja de los deseos
     ("foto", "p18", 2.4, "cover", .42),
     ("clip", "c_abrazo", 2.4, None, None),
     ("foto", "p12", 2.4, "cover", .56),     # Papá y Mamá Noel con los dos nenes
@@ -28,7 +28,6 @@ TOMAS = [
     ("clip", "c_nene", 2.6, None, None),
     ("clip", "c_kids", 2.8, None, None),    # zona kids
     ("foto", "p08", 2.4, "cover", .55),     # Papá Noel con la nena
-    ("foto", "p17", 2.4, "fit", None),
     ("foto", "p26", 2.7, "fit", None),      # mesas: amigos y familias
     ("foto", "p28", 2.4, "fit", None),
     ("foto", "p29", 2.3, "fit", None),
@@ -72,9 +71,9 @@ TEXTOS = [
     (tarjeta("Así vivimos", "la Navidad en Rabbit", s2=92), rango(0, 0, .35, .05), 255),
     (tarjeta("nos visitaron", "Papá y Mamá Noel", s2=98), rango(1, 2), 1270),
     (tarjeta("con la", "Caja de los Deseos", "PARA LOS MÁS CHICOS", s2=96), rango(5, 6), 1335),
-    (tarjeta("comida entre", "amigos y en familia", s2=92), rango(14, 16), 255),
-    (tarjeta("y mucha", "música en vivo", s2=104), rango(17, 19), 255),
-    (tarjeta("gracias por", "acompañarnos", s2=104), rango(20, 20, .3, .1), 255),
+    (tarjeta("comida entre", "amigos y en familia", s2=92), rango(13, 15), 255),
+    (tarjeta("y mucha", "música en vivo", s2=104), rango(16, 18), 255),
+    (tarjeta("gracias por", "acompañarnos", s2=104), rango(19, 19, .3, .1), 255),
 ]
 TXT_Y = 255
 
@@ -90,18 +89,18 @@ def cubrir(im, cx):
     return im.crop((x0, y0, x0 + W, y0 + H))
 
 def encajar(im, alto=None, cx=.5):
-    """foto completa al ancho, con el fondo desenfocado de la misma foto."""
-    fondo = cubrir(im, .5).filter(ImageFilter.GaussianBlur(40))
-    fondo = Image.blend(fondo, Image.new("RGB", (W, H), (20, 4, 4)), 0.45)
+    """foto completa (sin cortar a nadie) a todo el ancho; arriba y abajo se completa la pantalla con la
+    misma foto desenfocada, fundida sin bordes, para que no queden franjas vacías."""
+    fondo = cubrir(im, .5).filter(ImageFilter.GaussianBlur(36))
+    fondo = Image.blend(fondo, Image.new("RGB", (W, H), (14, 4, 4)), 0.18)
     s = W / im.width if alto is None else alto / im.height; h = int(im.height * s)
-    if h > H - 300: s = (H - 300) / im.height; h = H - 300
     w = int(im.width * s); f = im.resize((w, h), Image.LANCZOS)
     if w > W:
         x0 = int(min(max(cx * w - W / 2, 0), w - W)); f = f.crop((x0, 0, x0 + W, h)); w = W
-    y = (H - h) // 2 + 60
-    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(sh).rectangle(((W - w) // 2, y + 18, (W + w) // 2, y + h + 18), fill=(0, 0, 0, 150))
-    fondo = Image.alpha_composite(fondo.convert("RGBA"), sh.filter(ImageFilter.GaussianBlur(24))).convert("RGB")
-    fondo.paste(f, ((W - w) // 2, y)); return fondo
+    y = (H - h) // 2
+    m = np.ones((h, w), np.float32); fe = min(170, h // 4)
+    r = np.linspace(0, 1, fe) ** 1.2; m[:fe] *= r[:, None]; m[-fe:] *= r[::-1][:, None]
+    fondo.paste(f, ((W - w) // 2, y), Image.fromarray((m * 255).astype(np.uint8))); return fondo
 
 BASE = {}
 for k, (tipo, nombre, d, modo, cx) in enumerate(TOMAS):
