@@ -99,6 +99,24 @@ def escudo(d, col, acento):
            fill=acento, width=int(LW * 1.15), joint="curve")
 
 
+def ubicacion(d, col, acento):
+    # pin: cabeza circular + punta, con círculo interior amarillo y sombra en el piso
+    r = 165 * K
+    cx, cy = CX, CY - 70 * K
+    tip = (CX, CY + 250 * K)
+    dist = tip[1] - cy
+    ang = math.asin(r / dist)  # tangentes desde la punta
+    a0 = math.degrees(math.pi / 2 - ang)
+    pts = []
+    for k in range(61):
+        a = math.radians(a0 + (360 - 2 * a0) * k / 60 + 90)
+        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    d.line([tip] + pts + [tip, pts[0]], fill=col, width=LW, joint="curve")
+    ri = 64 * K
+    d.ellipse((cx - ri, cy - ri, cx + ri, cy + ri), fill=acento)
+    d.arc((CX - 150 * K, CY + 210 * K, CX + 150 * K, CY + 300 * K), 20, 160, fill=col, width=int(LW * 0.7))
+
+
 def portada(nombre, icono):
     im = fondo()
     sombra(im, lambda d, c: icono(d, c, c) if icono is not pagos else icono(d, c, None))
@@ -122,12 +140,14 @@ def vista_previa(rutas, nombres):
         x = i * 300 + 40
         d.ellipse((x - 8, 22, x + 228, 258), outline=(90, 90, 100), width=3)
         lienzo.paste(im, (x, 30), m)
-        d.text((x + 110, 290), n, fill=(240, 240, 240), anchor="mm")
+        d.text((x + 110, 290), n, fill=(240, 240, 240), anchor="mm",
+               font=ImageFont.truetype(os.path.join(FUENTES, "Poppins-Medium.ttf"), 20))
     p = os.path.join(SALIDA, "vista_previa.png")
     lienzo.save(p)
     print(p)
 
 
 if __name__ == "__main__":
-    rutas = [portada("horarios", reloj), portada("rapipago", pagos), portada("seguros", escudo)]
-    vista_previa(rutas, ["Horarios", "Rapipago", "Seguros"])
+    rutas = [portada("horarios", reloj), portada("rapipago", pagos), portada("seguros", escudo),
+             portada("ubicacion", ubicacion)]
+    vista_previa(rutas, ["Horarios", "Rapipago", "Seguros", "Ubicación"])
