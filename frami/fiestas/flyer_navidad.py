@@ -88,7 +88,7 @@ def preparar_fondo(foto, H, corte0, corte1, centro_txt, alto_txt):
 
 
 def logo(alto):
-    lg = Image.open(os.path.join(AQUI, "..", "recursos", "logo_frami.png")).convert("RGBA")
+    lg = Image.open(os.path.join(AQUI, "..", "recursos", "fiestas", "logo_frami_navidad.png")).convert("RGBA")
     r = alto / lg.height
     return lg.resize((round(lg.width * r), round(alto)), Image.LANCZOS)
 
@@ -113,7 +113,7 @@ def flyer(H_px, foto, nombre, lay):
     im.alpha_composite(lg, (int(cx - lg.width / 2), lay["logo_y"] * K))
 
     y = lay["y"] * K
-    espaciado(d, cx, y, "LES DESEAMOS UNA", f("Poppins-SemiBold.ttf", lay["t1"]), AMARILLO, 7 * K)
+    espaciado(d, cx, y, "DESDE FRAMI TE DESEAMOS UNA", f("Poppins-SemiBold.ttf", lay["t1"]), AMARILLO, 7 * K)
     y += lay["t2"] * 1.12 * K
     fn = f("Poppins-Bold.ttf", lay["t2"])
     fn2 = f("Poppins-ExtraBold.ttf", lay["t2"])
@@ -141,13 +141,13 @@ def flyer(H_px, foto, nombre, lay):
     print(ruta)
 
 
-CUAD = dict(ctxt=300, htxt=260, c0=560, c1=700, marco=40, marco_top=40, marco_bot=40, logo_h=104, logo_y=74,
-            y=262, t1=22, t2=96, t3=24, t4=24, t5=19, firma_y=1012,
+CUAD = dict(ctxt=300, htxt=260, c0=560, c1=700, marco=40, marco_top=40, marco_bot=40, logo_h=205, logo_y=34,
+            y=292, t1=22, t2=96, t3=24, t4=24, t5=19, firma_y=1012,
             destellos=[(150, 150, 26, 230, BLANCO), (196, 214, 10, 180, AMARILLO),
                        (930, 176, 20, 220, AMARILLO), (884, 236, 8, 170, BLANCO),
                        (968, 560, 12, 160, BLANCO)])
-HIST = dict(ctxt=640, htxt=420, c0=1080, c1=1240, marco=44, marco_top=200, marco_bot=200, logo_h=140, logo_y=300,
-            y=620, t1=26, t2=110, t3=28, t4=28, t5=21, firma_y=1640,
+HIST = dict(ctxt=640, htxt=420, c0=1080, c1=1240, marco=44, marco_top=200, marco_bot=200, logo_h=280, logo_y=250,
+            y=650, t1=26, t2=110, t3=28, t4=28, t5=21, firma_y=1640,
             destellos=[(170, 380, 30, 230, BLANCO), (220, 456, 11, 180, AMARILLO),
                        (910, 420, 22, 220, AMARILLO), (862, 486, 9, 170, BLANCO),
                        (940, 1100, 14, 160, BLANCO), (140, 1060, 10, 150, AMARILLO)])
