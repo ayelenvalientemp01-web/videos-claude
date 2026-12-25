@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Fira+Sans+Condensed:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000;color:#fff;font-family:'Fira Sans Condensed',sans-serif}
+.barra{position:absolute;left:0;right:0;height:14px;background:#e31b23}
+.logo{position:absolute;left:50%;top:115px;transform:translateX(-50%);width:370px}
+h1{position:absolute;top:335px;width:100%;text-align:center;font-family:Montserrat;font-weight:900;font-size:96px;letter-spacing:-1px}
+.sub{position:absolute;top:448px;left:50%;transform:translateX(-50%);width:140px;height:10px;border-radius:5px;background:#e31b23}
+.cols{position:absolute;top:500px;left:28px;right:28px;display:flex;gap:36px}
+.col{flex:1;min-width:0}
+.sec{margin-bottom:18px}
+.tit{position:relative;height:56px;border-radius:10px;background:linear-gradient(#3a3a3a,#232323);margin-bottom:10px;padding-left:34px;
+ font-weight:700;font-size:39px;line-height:56px;color:#ffd21f;letter-spacing:.5px}
+.tit:before{content:'';position:absolute;left:0;top:0;bottom:0;width:16px;border-radius:8px;background:#e31b23}
+.nota{display:inline-flex;align-items:center;gap:10px;border:3px solid #ffd21f;border-radius:30px;padding:0 18px 0 4px;height:42px;margin:0 0 8px;
+ font-style:italic;font-weight:500;font-size:25px;white-space:nowrap}
+.nota b{display:inline-flex;width:32px;height:32px;border-radius:50%;background:#ffd21f;color:#000;font-style:normal;font-weight:800;font-size:24px;align-items:center;justify-content:center}
+.it{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600;font-size:33px;line-height:1.14}
+.it span:first-child{white-space:nowrap}
+.it span:last-child{white-space:nowrap}
+.d{font-weight:500;font-size:22px;line-height:1.12;color:#eee;margin:-1px 0 6px}
+.pie{position:absolute;top:1565px;left:60px;right:60px;border-top:3px solid #ddd}
+.off{position:absolute;top:1597px;width:100%;text-align:center;font-family:Montserrat;font-weight:900;font-size:54px;color:#ffd21f}
+.dir{position:absolute;top:1685px;width:100%;text-align:center;font-family:Montserrat;font-weight:800;font-size:27px;letter-spacing:1px}
+.mas{display:flex;align-items:center;gap:12px;font-style:italic;font-weight:500;font-size:25px;margin-top:6px}
+.mas:before,.mas:after{content:'';flex:1;height:4px;background:#ffd21f}
+</style></head><body>
+<div class="barra" style="top:0"></div><div class="barra" style="bottom:0"></div>
+<img class="logo" src="logo.png">
+<h1 id="h"></h1><div class="sub"></div>
+<div class="cols"><div class="col" id="c0"></div><div class="col" id="c1"></div></div>
+<div class="pie"></div>
+<div class="off">10% OFF EN EFECTIVO</div>
+<div class="dir">LAVALLE 3288 &nbsp;·&nbsp; LUNES A LUNES 19 A 00 HS</div>
+<script>
+const P={
+comer:{t:'PARA COMER',c:[
+ [['HAMBURGUESAS',['¡Podés elegir medallón de carne o carne smasheada!','¡Todas vienen con papas!'],[
+   ['Clásica','$8.000','Lechuga, tomate y queso.'],['Completa','$12.000','Lechuga, tomate, queso, huevo y jamón.'],
+   ['Chesse Burguer','$11.000','Capa doble de cheddar.'],['Super Rabbit','$13.000','Lechuga, tomate, queso, huevo,<br>pepinillos, cebolla y bacon.']]],
+  ['EMPANADAS',['¡Podés elegir fritas o al horno!'],[['Carne','$2.500'],['Cortada a cuchillo con papa','$2.500'],['Pollo','$2.500'],['Jamón y queso','$2.500'],['Verdura','$2.500'],['Humita','$2.500']]],
+  ['COMBITOS KIDS',[],[['Nuggets c/ Papitas + Juguito','$8.000'],['Mini Burger c/ Papitas + Juguito','$10.000'],['Panchito c/ Papas pay + Juguito','$6.000']]]],
+ [['PIZZAS',[],[['Muzzarella','$15.000'],['Napolitana','$18.000'],['Jamón y morrón','$18.000'],['Rúcula','$18.000'],['4 Quesos','$23.000'],['Huevo y choclo','$23.000'],['Fugazzeta','$18.000']]],
+  ['MÁS COSAS RICAS',[],[['Papas fritas clásicas','$6.000'],['Papas gratinadas','$8.000'],['Papas Rabbit','$10.000','Cheddar, panceta y verdeo.'],
+   ['Super pancho Rabbit','$6.000','Elegí tus aderezos + papas pay, aceitunas,<br>tomate picado, huevo picado y cheddar.'],
+   ['Picada simple individual','$9.000','<b style="font-weight:600;font-size:24px">(Come uno y pican dos)</b><br>Jamón, queso, salame y aceitunas.'],
+   ['Picada Rabbit p/ 2P','$16.000','Jamón, queso, salame, aceitunas,<br>papas fritas, milanesa, pepinillos y pickles.'],
+   ['Picada Rabbit p/ 4P','$23.000','Jamón, queso, salame, aceitunas,<br>papas fritas, milanesa, pepinillos y pickles.']]]]]},
+tomar:{t:'PARA TOMAR',c:[
+ [['SIN ALCOHOL',[],[['Gaseosa 1.5 LT','$8.000'],['Gaseosa lata','$4.000'],['Agua saborizada 1.5 LT','$6.000'],['Agua saborizada chica','$4.000'],['Jugo Naranja Vaso','$3.000'],['Jugo Naranja Jarra','$9.000'],['Jugo Menta limón jengibre Vaso','$3.000'],['Jugo Menta limón jengibre Jarra','$9.000'],['Agua mineral chica','$3.500']]],
+  ['CERVEZAS',[],[['Quilmes / Brahma Litro','$7.000'],['Quilmes / Brahma Lata','$4.000'],['Stella Artois Litro','$9.000'],['Stella Artois Lata','$6.000'],['Stella Artois Lata S/Alcohol','$5.000'],['Corona 710','$9.000']]]],
+ [['VINOS',[],[['Cordero Con Piel De Lobo','$9.000'],['Trumpeter Malbec','$16.000'],['Cosecha Tardía Blanco Dulce','$9.000'],['Colón Durazno','$11.000']]],
+  ['TRAGOS',[],[['Fernet','$9.000'],['Campari','$9.000'],['Caipiriña','$9.000'],['Americano Gancia','$9.000'],['Gin Tonic','$9.000']],1]]]}};
+const k=location.hash.slice(1)||'comer',d=P[k];document.getElementById('h').textContent=d.t;
+d.c.forEach((col,i)=>{const c=document.getElementById('c'+i);col.forEach(([t,notas,its,mas])=>{
+ let h=`<div class="sec"><div class="tit">${t}</div>`;notas.forEach(n=>h+=`<div class="nota"><b>!</b>${n}</div><br>`);
+ its.forEach(([n,p,ds])=>{h+=`<div class="it"><span>${n}</span><span>${p}</span></div>`;if(ds)h+=`<div class="d">${ds}</div>`});
+ if(mas)h+=`<div class="mas">Muy pronto, más tragos.</div>`;c.innerHTML+=h+'</div>'})});
+if(k==='tomar'){document.querySelectorAll('.sec').forEach(s=>s.style.marginBottom='44px');document.querySelectorAll('.it').forEach(s=>s.style.lineHeight='1.32');
+ document.querySelector('.cols').style.top='540px';}
+// achicar renglones que no entran
+document.fonts.ready.then(()=>document.querySelectorAll('.it,.nota').forEach(e=>{let f=parseFloat(getComputedStyle(e).fontSize);
+ while(e.scrollWidth>e.parentElement.clientWidth+1&&f>16){f-=.5;e.style.fontSize=f+'px'}}));
+</script></body></html>
