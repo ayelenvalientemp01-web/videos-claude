@@ -124,18 +124,21 @@ def main():
     cy0, cy1 = (1075 + DY) * K, (1430 + DY) * K
     tarjeta(im, (cx0, cy0, cx1, cy1), 34 * K)
     d = ImageDraw.Draw(im)
-    ft = f("Poppins-SemiBold.ttf", 32)
-    t = "Ya estamos atendiendo"
-    tw = d.textlength(t, font=ft)
-    rx = CX - (tw + 60 * K) / 2
-    reloj(d, rx + 22 * K, cy0 + 70 * K, 22 * K, AMARILLO)
-    d.text((rx + 60 * K, cy0 + 72 * K), t, font=ft, fill=BLANCO, anchor="lm")
+    d.text((CX, cy0 + 72 * K), "¡Ya estamos atendiendo!", font=f("Poppins-SemiBold.ttf", 34),
+           fill=BLANCO, anchor="mm")
     fh = f("Poppins-Bold.ttf", 52)
     for k, hs in enumerate(("9:00 a 12:00 hs", "18:00 a 21:00 hs")):
         yy = cy0 + (170 + k * 108) * K
         px0, px1 = cx0 + 44 * K, cx1 - 44 * K
         d.rounded_rectangle((px0, yy - 44 * K, px1, yy + 44 * K), 44 * K, fill=BLANCO)
         d.text((CX, yy + 2 * K), hs, font=fh, fill=AZUL, anchor="mm")
+
+    # frase promocional
+    fy = cy1 + 92 * K
+    d.text((CX, fy), "Cerrá el año con tu seguro al día", font=f("Poppins-Bold.ttf", 38),
+           fill=BLANCO, anchor="ms")
+    d.text((CX, fy + 54 * K), "y empezá el 2027 tranquilo.", font=f("Poppins-Bold.ttf", 38),
+           fill=AMARILLO, anchor="ms")
 
     out = im.convert("RGB").resize((1080, 1920), Image.LANCZOS)
     ruta = os.path.join(SALIDA, "frami_inicio_semana_historia.png")
