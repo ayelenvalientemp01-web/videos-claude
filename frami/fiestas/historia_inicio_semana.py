@@ -31,9 +31,13 @@ def f(nombre, tam):
 
 def fondo():
     im = Image.open(os.path.join(AQUI, "..", "recursos", "oficina_frami.jpg")).convert("RGB")
-    w = int(im.height * 9 / 16)
-    x0 = (im.width - w) // 2 - 60
-    im = im.crop((x0, 0, x0 + w, im.height)).resize((W, H), Image.LANCZOS)
+    if H > W:
+        w = int(im.height * 9 / 16)
+        x0 = (im.width - w) // 2 - 60
+        im = im.crop((x0, 0, x0 + w, im.height))
+    else:
+        im = im.crop((0, 300, im.width, 300 + im.width))
+    im = im.resize((W, H), Image.LANCZOS)
     im = im.filter(ImageFilter.GaussianBlur(16 * K))
     a = np.asarray(im, np.float32)
     y, x = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -146,5 +150,63 @@ def main():
     print(ruta)
 
 
+def cuadrado():
+    global H
+    H = W
+    im = fondo()
+    for (x, y, r, a, col) in [(250, 110, 22, 230, BLANCO), (290, 170, 8, 180, AMARILLO),
+                              (830, 120, 16, 220, AMARILLO), (868, 190, 7, 170, BLANCO),
+                              (80, 640, 8, 150, AMARILLO), (1000, 650, 12, 190, BLANCO)]:
+        capa = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        destello(ImageDraw.Draw(capa), x * K, y * K, r * K, col + (a,))
+        im.alpha_composite(capa)
+
+    lg = Image.open(os.path.join(AQUI, "..", "recursos", "fiestas", "logo_frami_navidad.png")).convert("RGBA")
+    alto = 190 * K
+    lg = lg.resize((round(lg.width * alto / lg.height), alto), Image.LANCZOS)
+    im.alpha_composite(lg, (int(CX - lg.width / 2), 44 * K))
+    d = ImageDraw.Draw(im)
+
+    fe = f("Poppins-ExtraBold.ttf", 30)
+    t = "ÚLTIMA SEMANA DEL AÑO"
+    track = 2 * K
+    tw = sum(d.textlength(c, font=fe) for c in t) + track * (len(t) - 1)
+    py = 290 * K
+    d.rounded_rectangle((CX - tw / 2 - 32 * K, py - 31 * K, CX + tw / 2 + 32 * K, py + 31 * K), 31 * K,
+                        fill=AMARILLO)
+    espaciado(d, CX, py + 11 * K, t, fe, AZUL, track)
+
+    d.text((CX, 396 * K), "Feliz inicio de", font=f("Poppins-Medium.ttf", 58), fill=BLANCO, anchor="ms")
+    espaciado(d, CX, 520 * K, "SEMANA", f("Poppins-ExtraBold.ttf", 124), BLANCO, 5 * K)
+    d.rounded_rectangle((CX - 36 * K, 546 * K, CX + 36 * K, 552 * K), 3 * K, fill=ROJO)
+
+    cx0, cx1 = 90 * K, W - 90 * K
+    cy0, cy1 = 588 * K, 800 * K
+    tarjeta(im, (cx0, cy0, cx1, cy1), 30 * K)
+    d = ImageDraw.Draw(im)
+    d.text((CX, cy0 + 54 * K), "¡Ya estamos atendiendo!", font=f("Poppins-SemiBold.ttf", 30),
+           fill=BLANCO, anchor="mm")
+    fh = f("Poppins-Bold.ttf", 38)
+    gap = 20 * K
+    pw = (cx1 - cx0 - 2 * 36 * K - gap) / 2
+    yy = cy0 + 140 * K
+    for k, hs in enumerate(("9:00 a 12:00 hs", "18:00 a 21:00 hs")):
+        px0 = cx0 + 36 * K + k * (pw + gap)
+        d.rounded_rectangle((px0, yy - 38 * K, px0 + pw, yy + 38 * K), 38 * K, fill=BLANCO)
+        d.text((px0 + pw / 2, yy + 2 * K), hs, font=fh, fill=AZUL, anchor="mm")
+
+    fy = cy1 + 78 * K
+    d.text((CX, fy), "Cerrá el año con tu seguro al día", font=f("Poppins-Bold.ttf", 32),
+           fill=BLANCO, anchor="ms")
+    d.text((CX, fy + 46 * K), "y empezá el 2027 tranquilo.", font=f("Poppins-Bold.ttf", 32),
+           fill=AMARILLO, anchor="ms")
+
+    out = im.convert("RGB").resize((1080, 1080), Image.LANCZOS)
+    ruta = os.path.join(SALIDA, "frami_inicio_semana_post.png")
+    out.save(ruta)
+    print(ruta)
+
+
 if __name__ == "__main__":
     main()
+    cuadrado()
