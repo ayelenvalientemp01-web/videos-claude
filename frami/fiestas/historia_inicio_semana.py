@@ -88,52 +88,54 @@ def main():
     d = ImageDraw.Draw(im)
 
     # destellos
-    for (x, y, r, a, col) in [(190, 520, 26, 230, BLANCO), (236, 590, 10, 180, AMARILLO),
-                              (888, 610, 18, 220, AMARILLO), (930, 690, 8, 170, BLANCO),
-                              (160, 1080, 9, 150, AMARILLO), (920, 1090, 14, 190, BLANCO)]:
+    for (x, y, r, a, col) in [(200, 380, 26, 230, BLANCO), (246, 450, 10, 180, AMARILLO),
+                              (880, 400, 18, 220, AMARILLO), (924, 480, 8, 170, BLANCO),
+                              (110, 1170, 9, 150, AMARILLO), (970, 1180, 14, 190, BLANCO)]:
         capa = Image.new("RGBA", im.size, (0, 0, 0, 0))
         destello(ImageDraw.Draw(capa), x * K, y * K, r * K, col + (a,))
         im.alpha_composite(capa)
     d = ImageDraw.Draw(im)
 
-    # etiqueta con líneas
-    fe = f("Poppins-SemiBold.ttf", 27)
-    y = 650 * K
-    tw = espaciado(d, CX, y, "ÚLTIMA SEMANA DEL AÑO", fe, AMARILLO, 6 * K)
-    ly = y - 10 * K
-    d.line((CX - tw / 2 - 90 * K, ly, CX - tw / 2 - 24 * K, ly), fill=AMARILLO, width=3 * K)
-    d.line((CX + tw / 2 + 24 * K, ly, CX + tw / 2 + 90 * K, ly), fill=AMARILLO, width=3 * K)
+    DY = 90
+    # logo navideño arriba
+    lg = Image.open(os.path.join(AQUI, "..", "recursos", "fiestas", "logo_frami_navidad.png")).convert("RGBA")
+    alto = 290 * K
+    lg = lg.resize((round(lg.width * alto / lg.height), alto), Image.LANCZOS)
+    im.alpha_composite(lg, (int(CX - lg.width / 2), 270 * K))
+    d = ImageDraw.Draw(im)
+
+    # etiqueta destacada en franja amarilla
+    fe = f("Poppins-ExtraBold.ttf", 40)
+    t = "ÚLTIMA SEMANA DEL AÑO"
+    track = 3 * K
+    tw = sum(d.textlength(c, font=fe) for c in t) + track * (len(t) - 1)
+    py = (600 + DY) * K
+    d.rounded_rectangle((CX - tw / 2 - 40 * K, py - 40 * K, CX + tw / 2 + 40 * K, py + 40 * K), 40 * K,
+                        fill=AMARILLO)
+    espaciado(d, CX, py + 15 * K, t, fe, AZUL, track)
 
     # titular
-    d.text((CX, 780 * K), "Feliz inicio de", font=f("Poppins-Medium.ttf", 80), fill=BLANCO, anchor="ms")
-    espaciado(d, CX, 950 * K, "SEMANA", f("Poppins-ExtraBold.ttf", 168), BLANCO, 6 * K)
-    d.rounded_rectangle((CX - 44 * K, 990 * K, CX + 44 * K, 998 * K), 4 * K, fill=ROJO)
+    d.text((CX, (790 + DY) * K), "Feliz inicio de", font=f("Poppins-Medium.ttf", 80), fill=BLANCO, anchor="ms")
+    espaciado(d, CX, (960 + DY) * K, "SEMANA", f("Poppins-ExtraBold.ttf", 168), BLANCO, 6 * K)
+    d.rounded_rectangle((CX - 44 * K, (1000 + DY) * K, CX + 44 * K, (1008 + DY) * K), 4 * K, fill=ROJO)
 
     # horario
-    cx0, cx1 = 140 * K, W - 140 * K
-    cy0, cy1 = 1070 * K, 1400 * K
+    cx0, cx1 = 150 * K, W - 150 * K
+    cy0, cy1 = (1075 + DY) * K, (1430 + DY) * K
     tarjeta(im, (cx0, cy0, cx1, cy1), 34 * K)
     d = ImageDraw.Draw(im)
-    reloj(d, CX - 210 * K, cy0 + 70 * K, 22 * K, AMARILLO)
-    d.text((CX - 172 * K, cy0 + 72 * K), "Ya estamos atendiendo", font=f("Poppins-SemiBold.ttf", 32),
-           fill=BLANCO, anchor="lm")
-    fh = f("Poppins-Bold.ttf", 50)
-    fl = f("Poppins-Medium.ttf", 20)
-    filas = [("MAÑANA", "9:00 a 12:00 hs"), ("TARDE", "18:00 a 21:00 hs")]
-    for k, (et, hs) in enumerate(filas):
-        yy = cy0 + (170 + k * 110) * K
+    ft = f("Poppins-SemiBold.ttf", 32)
+    t = "Ya estamos atendiendo"
+    tw = d.textlength(t, font=ft)
+    rx = CX - (tw + 60 * K) / 2
+    reloj(d, rx + 22 * K, cy0 + 70 * K, 22 * K, AMARILLO)
+    d.text((rx + 60 * K, cy0 + 72 * K), t, font=ft, fill=BLANCO, anchor="lm")
+    fh = f("Poppins-Bold.ttf", 52)
+    for k, hs in enumerate(("9:00 a 12:00 hs", "18:00 a 21:00 hs")):
+        yy = cy0 + (170 + k * 108) * K
         px0, px1 = cx0 + 44 * K, cx1 - 44 * K
         d.rounded_rectangle((px0, yy - 44 * K, px1, yy + 44 * K), 44 * K, fill=BLANCO)
-        d.rounded_rectangle((px0 + 10 * K, yy - 34 * K, px0 + 160 * K, yy + 34 * K), 34 * K,
-                            fill=ROJO if k == 0 else AZUL)
-        d.text((px0 + 85 * K, yy + 1 * K), et, font=fl, fill=BLANCO, anchor="mm")
-        d.text(((px0 + 170 * K + px1) / 2, yy + 2 * K), hs, font=fh, fill=AZUL, anchor="mm")
-
-    # logo navideño
-    lg = Image.open(os.path.join(AQUI, "..", "recursos", "fiestas", "logo_frami_navidad.png")).convert("RGBA")
-    alto = 230 * K
-    lg = lg.resize((round(lg.width * alto / lg.height), alto), Image.LANCZOS)
-    im.alpha_composite(lg, (int(CX - lg.width / 2), 1450 * K))
+        d.text((CX, yy + 2 * K), hs, font=fh, fill=AZUL, anchor="mm")
 
     out = im.convert("RGB").resize((1080, 1920), Image.LANCZOS)
     ruta = os.path.join(SALIDA, "frami_inicio_semana_historia.png")
