@@ -89,7 +89,11 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0b0b0b;font-fam
 </div>
 
 <!-- 10: pared + CTA -->
-<div class="esc" id="e10"><div id="pared"></div></div>
+<div class="esc" id="e10" style="background:#e31b23">
+ <div id="globos"></div>
+ <div class="mask" style="top:700px;height:140px;z-index:3"><div id="g1" style="font-size:110px;line-height:140px;font-weight:300;letter-spacing:0">¿Y TU</div></div>
+ <div class="abs sh" id="g2" style="z-index:3;left:0;right:0;top:830px;height:240px;text-align:center;font-size:200px;font-weight:900;letter-spacing:-6px;line-height:240px"></div>
+</div>
 <div class="esc" id="e11">
  <div class="blk" id="b11" style="left:60px;top:-120px;width:960px;height:560px;background:#e31b23"></div>
  <img class="abs" id="con11" src="icono.png" style="left:410px;top:150px;width:260px">
@@ -122,10 +126,14 @@ confeti($('conf1'),46,7);confeti($('conf11'),46,11);
 function caer(el,u,t0){[...el.children].forEach(c=>{const tt=u-t0-+c.dataset.d;if(tt<0){c.style.opacity=0;return}
  const y=-60+tt*+c.dataset.v,x=+c.dataset.x+Math.sin(tt*3+ +c.dataset.w)*40;c.style.opacity=1;
  c.style.transform=`translate(${x}px,${y}px) rotate(${tt*300+ +c.dataset.w*60}deg) scaleX(${Math.cos(tt*8+ +c.dataset.w)})`})}
-// pared de palabras
-{let h='';for(let r=0;r<11;r++){h+=r===5?`<div class="row" data-r="5" style="top:${250+r*130}px;left:0;width:1080px;text-align:center;font-weight:900;color:#e31b23;font-size:112px;letter-spacing:-3px;background:#0b0b0b;line-height:150px;margin-top:-10px;z-index:2">¿Y TU CUMPLE?</div>`
- :`<div class="row" data-r="${r}" style="top:${250+r*130}px;opacity:.85">${'¿Y TU CUMPLE?&nbsp;&nbsp;&nbsp;'.repeat(5)}</div>`}$('pared').innerHTML=h;}
-
+// globos que suben
+{let h='',sd=5;const r=()=>(sd=sd*16807%2147483647)/2147483647;const C=['#fff','#0b0b0b','#ffd21f','#ff6b6b'];
+ for(let i=0;i<14;i++){const x=40+r()*960,sz=110+r()*80;h+=`<svg class="abs globo" data-x="${x}" data-v="${900+r()*700}" data-d="${r()*.5}" data-w="${r()*6}" width="${sz}" height="${sz*2}" viewBox="0 0 100 200" style="left:0;top:0">
+  <path d="M50 108 q -6 30 4 50 q 8 18 -2 40" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/>
+  <ellipse cx="50" cy="55" rx="42" ry="52" fill="${C[i%4]}"/><path d="M44 106 l6 -6 l6 6 z" fill="${C[i%4]}"/>
+  <ellipse cx="34" cy="34" rx="9" ry="15" fill="#fff" opacity="${i%4==0?.0:.35}" transform="rotate(-20 34 34)"/></svg>`}
+ $('globos').innerHTML=h;}
+letras($('g2'),'CUMPLE?');
 const CL={v2:['frente',72],v3:['mesa',84],v4:['canto',84],v6:['humo',84],v7:['golf',78],v8:['grandes',63],v9:['humo2',72]};
 function frame(id,u){const [n,N]=CL[id];const i=Math.min(N,Math.max(1,Math.floor(u*30)+1));const src=`clips/${n}/f${String(i).padStart(4,'0')}.jpg`;
  const el=$(id);if(!el.src.endsWith(src)){el.src=src;return el.decode().catch(()=>{})}}
@@ -155,9 +163,10 @@ window.setT=async function(t){
  u=L('e8');if(u>=0&&u<2.9){P.push(frame('v8',u));up('t8a',u,.3,100);up('t8b',u,.45,150);
   $('k8a').style.transform=`translateX(${1100*(1-eo((u-.15)/.55))}px)`;$('k8b').style.transform=`translateX(${-1100*(1-eo((u-.3)/.55))}px)`;}
  u=L('e9');if(u>=0&&u<2.6){P.push(frame('v9',u));up('t9a',u,.3,110);up('t9b',u,.45,170);}
- u=L('e10');if(u>=0&&u<2.2){document.querySelectorAll('.row').forEach(r=>{const i=+r.dataset.r,d=i%2?1:-1,c=i===5;
-   r.style.transform=c?`scale(${.4+.6*back((u-.4)/.5)})`:`translateX(${d*(u*140+(1-eo((u-i*.04)/.6))*600)}px)`;
-   r.style.opacity=c?eo((u-.4)/.2):(0.8-0.55*eo((u-.8)/.5))*eo((u-i*.04)/.4);});}
+ u=L('e10');if(u>=0&&u<2.2){document.querySelectorAll('.globo').forEach(g=>{const tt=u-+g.dataset.d;
+   const y=1950-tt*+g.dataset.v,x=+g.dataset.x+Math.sin(tt*2.5+ +g.dataset.w)*30;g.style.transform=`translate(${x}px,${y}px) rotate(${Math.sin(tt*3+ +g.dataset.w)*8}deg)`});
+  up('g1',u,.25,140);pop($('g2'),u,.4,.06);
+  const q=$('g2').lastChild;if(u>1.0)q.style.transform=`translateY(${-Math.abs(Math.sin((u-1)*7))*30*Math.exp(-(u-1)*2)}px) rotate(${Math.sin((u-1)*9)*10*Math.exp(-(u-1)*2)}deg)`;}
  u=L('e11');if(u>=0){$('b11').style.transform=`translateY(${-560*(1-eo((u-.1)/.55))}px)`;
   $('con11').style.transform=`scale(${Math.max(back((u-.35)/.6),.001)}) rotate(${(1-eo((u-.35)/.8))*20+Math.sin(u*5)*2.5*eo((u-1)/.4)}deg)`;
   ['c1','c2','c3'].forEach((id,i)=>up(id,u,.5+i*.15,150));
