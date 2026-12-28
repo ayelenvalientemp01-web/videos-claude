@@ -17,15 +17,21 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0b0b0b;font-fam
 .conf{position:absolute;width:22px;height:34px;border-radius:5px}
 </style></head><body>
 
-<!-- 1: intro -->
-<div class="esc" id="e1">
- <div class="blk" id="b1a" style="left:60px;top:-80px;width:960px;height:860px;background:#e31b23"></div>
- <div class="blk" id="b1b" style="left:60px;top:1440px;width:960px;height:600px;background:#e31b23"></div>
- <img class="abs" id="con1" src="icono.png" style="left:340px;top:230px;width:400px">
- <div class="mask" style="top:860px;height:170px"><div id="t1a" style="font-size:150px;line-height:170px">¡FELIZ</div></div>
- <div class="mask" style="top:1010px;height:190px"><div id="t1b" style="font-size:170px;line-height:190px">CUMPLE</div></div>
- <div class="abs" id="t1c" style="left:0;right:0;top:1190px;height:230px;text-align:center;font-size:210px;font-weight:900;letter-spacing:-6px;line-height:230px;color:#e31b23"></div>
- <div id="conf1"></div>
+<!-- 1: intro: cañones de confeti, conejo con gorrito de cumple y letras que giran -->
+<div class="esc" id="e1" style="background:radial-gradient(circle at 50% 40%,#3a0a0c 0,#0b0b0b 65%)">
+ <div class="abs" id="luz" style="left:-460px;top:-500px;width:2000px;height:2000px;border-radius:50%;background:radial-gradient(circle,rgba(227,27,35,.55) 0,rgba(227,27,35,0) 60%)"></div>
+ <div class="abs" id="conejo1w" style="left:0;top:0;width:1080px;height:800px">
+  <img class="abs" src="icono.png" style="left:350px;top:200px;width:380px">
+  <svg class="abs" id="gorrito" width="1080" height="800" style="left:0;top:0;overflow:visible"><g transform="translate(625 371) rotate(-12)"><g id="gor">
+   <path d="M-70 0 L0 -200 L70 0 Z" fill="#ffd21f"/>
+   <path d="M-52 -50 L-34 -100 L46 -100 L60 -50 Z M-22 -150 L-12 -175 L14 -175 L24 -150 Z" fill="#e31b23"/>
+   <path d="M-70 0 Q0 24 70 0" stroke="#fff" stroke-width="14" fill="none" stroke-linecap="round"/>
+   <circle cx="0" cy="-204" r="22" fill="#fff"/></g></g></svg>
+ </div>
+ <div class="abs" id="t1a" style="left:0;right:0;top:850px;height:170px;text-align:center;font-size:150px;font-weight:900;letter-spacing:-4px;line-height:170px;perspective:800px"></div>
+ <div class="abs" id="t1b" style="left:0;right:0;top:1010px;height:190px;text-align:center;font-size:170px;font-weight:900;letter-spacing:-5px;line-height:190px;perspective:800px"></div>
+ <div class="abs" id="t1c" style="left:0;right:0;top:1200px;height:240px;text-align:center;font-size:230px;font-weight:900;letter-spacing:-6px;line-height:240px;color:#e31b23;text-shadow:0 0 40px rgba(255,210,31,.55)">LISA!</div>
+ <div id="canon"></div>
 </div>
 
 <!-- 2: frente -->
@@ -117,12 +123,15 @@ const back=x=>{x=cl(x);const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1
 const up=(id,u,t0,h)=>$(id).style.transform=`translateY(${h*(1-eo((u-t0)/.45))}px)`;
 const letras=(el,txt)=>el.innerHTML=[...txt].map(c=>`<span style="display:inline-block">${c}</span>`).join('');
 const pop=(el,u,t0,st=.07)=>[...el.children].forEach((s,i)=>{const v=(u-t0-i*st)/.45;s.style.transform=`translateY(${(1-back(v))*150}px) scale(${.6+.4*eo(v)})`;s.style.opacity=eo(v*2)});
-letras($('t1c'),'LISA!');letras($('t4b'),'FELIZ!');
+letras($('t1a'),'¡FELIZ');letras($('t1b'),'CUMPLE');letras($('t4b'),'FELIZ!');
 // confeti
 const COL=['#e31b23','#ffd21f','#fff','#ff7a7a'];
 function confeti(el,n,seed){let s=seed,h='';const r=()=>(s=s*16807%2147483647)/2147483647;
  for(let i=0;i<n;i++)h+=`<div class="conf" data-x="${r()*1080}" data-v="${500+r()*500}" data-d="${r()*1.2}" data-w="${r()*6}" style="background:${COL[i%4]}"></div>`;el.innerHTML=h}
-confeti($('conf1'),46,7);confeti($('conf11'),46,11);
+{let h='',sd=9;const r=()=>(sd=sd*16807%2147483647)/2147483647;
+ for(let i=0;i<70;i++){const lado=i%2,ang=(lado?-1:1)*(0.2+r()*0.75),v=2800+r()*1700;
+  h+=`<div class="conf" data-l="${lado}" data-a="${ang}" data-v="${v}" data-w="${r()*6}" data-d="${r()*.12}" style="background:${COL[i%4]};${i%3==0?'width:16px;height:16px;border-radius:50%':''}"></div>`}
+ $('canon').innerHTML=h;}confeti($('conf11'),46,11);
 function caer(el,u,t0){[...el.children].forEach(c=>{const tt=u-t0-+c.dataset.d;if(tt<0){c.style.opacity=0;return}
  const y=-60+tt*+c.dataset.v,x=+c.dataset.x+Math.sin(tt*3+ +c.dataset.w)*40;c.style.opacity=1;
  c.style.transform=`translate(${x}px,${y}px) rotate(${tt*300+ +c.dataset.w*60}deg) scaleX(${Math.cos(tt*8+ +c.dataset.w)})`})}
@@ -148,9 +157,18 @@ window.setT=async function(t){
  E.forEach(([id,a,b],k)=>{const on=t>=a&&t<b+(k<E.length-1?.4:0)&&!(E[k+1]&&t>=E[k+1][1]+.4);$(id).style.display=on?'block':'none';$(id).style.zIndex=k;if(on&&k)wipe($(id),t-a,k)});
  const L=id=>{const e=E.find(x=>x[0]===id);return t-e[1]};
  let u;
- u=L('e1');if(u>=0&&u<3){$('b1a').style.transform=`translateY(${-860*(1-eo(u/.55))}px)`;$('b1b').style.transform=`translateY(${600*(1-eo((u-.1)/.55))}px)`;
-  const s=back((u-.3)/.6);$('con1').style.transform=`scale(${Math.max(s,.001)}) rotate(${(1-eo((u-.3)/.8))*-25+Math.sin(u*7)*3*eo((u-1)/.3)}deg)`;
-  up('t1a',u,.6,170);up('t1b',u,.75,190);pop($('t1c'),u,.95);caer($('conf1'),u,1.1);}
+ u=L('e1');if(u>=0&&u<3){$('luz').style.opacity=eo(u/.6);$('luz').style.transform=`scale(${.4+.6*eo(u/.8)})`;
+  // cañones desde las esquinas de abajo
+  [...$('canon').children].forEach(c=>{const tt=u-.25-+c.dataset.d;if(tt<0){c.style.opacity=0;return}
+   const L=+c.dataset.l,a=+c.dataset.a,v=+c.dataset.v,vx=Math.sin(a)*v*.55,vy=-Math.cos(a)*v;
+   const drag=1-Math.exp(-tt*2.2),x=(L?1080:0)+vx*drag/2.2,y=1920+vy*drag/2.2+420*tt*tt;
+   c.style.opacity=tt<2?1:0;c.style.transform=`translate(${x}px,${y}px) rotate(${tt*500+ +c.dataset.w*60}deg) scaleX(${Math.cos(tt*9+ +c.dataset.w)})`});
+  // conejo sube y le cae el gorrito
+  $('conejo1w').style.transform=`translateY(${700*(1-back((u-.2)/.7))}px)`;
+  const g=(u-.85)/.55;$('gor').setAttribute('transform',`translate(0 ${-500*(1-eo(g))+(g>1?0:0)}) rotate(${(1-eo(g))*40})`);$('gorrito').style.opacity=g>0?1:0;
+  // letras que giran
+  [...$('t1a').children,...$('t1b').children].forEach((sp,i)=>{const v=(u-.9-i*.05)/.4;sp.style.transform=`rotateX(${(1-eo(v))*-95}deg)`;sp.style.opacity=eo(v*1.5)});
+  const lv=(u-1.6)/.4;$('t1c').style.transform=`scale(${Math.max(.001,back(lv))*(1+.03*Math.sin(Math.max(0,u-2)*8))})`;$('t1c').style.opacity=lv>0?1:0;}
  u=L('e2');if(u>=0&&u<2.7){P.push(frame('v2',u));up('t2a',u,.35,110);up('t2b',u,.5,170);}
  u=L('e3');if(u>=0&&u<3.1){P.push(frame('v3',u));$('b3a').style.transform=`translateY(${900*(1-eo((u-.1)/.6))}px)`;up('t3a',u,.3,110);up('t3b',u,.45,150);
   const c=back((u-.2)/.6);$('k3').style.transform=`translateY(${(1-eo((u-.2)/.6))*500}px) scale(${.85+.15*c}) rotate(${(1-eo((u-.2)/.7))*-4}deg)`;}
