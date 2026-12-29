@@ -30,7 +30,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0b0b0b;font-fam
  </div>
  <div class="abs" id="t1a" style="left:0;right:0;top:850px;height:170px;text-align:center;font-size:150px;font-weight:900;letter-spacing:-4px;line-height:170px;perspective:800px"></div>
  <div class="abs" id="t1b" style="left:0;right:0;top:1010px;height:190px;text-align:center;font-size:170px;font-weight:900;letter-spacing:-5px;line-height:190px;perspective:800px"></div>
- <div class="abs" id="t1c" style="left:0;right:0;top:1200px;height:240px;text-align:center;font-size:230px;font-weight:900;letter-spacing:-6px;line-height:240px;color:#e31b23;text-shadow:0 0 40px rgba(255,210,31,.55)">LISA!</div>
+ <div class="abs" id="t1c" style="left:0;right:0;top:1200px;height:240px;text-align:center;font-size:230px;font-weight:900;letter-spacing:-6px;line-height:240px;color:#e31b23;text-shadow:0 0 40px rgba(255,210,31,.55)">AÑOS!</div>
  <div id="canon"></div>
 </div>
 
@@ -61,7 +61,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0b0b0b;font-fam
  <div class="blk" id="b5a" style="left:60px;top:-100px;width:960px;height:620px;background:#e31b23"></div>
  <div class="mask" style="top:250px;height:110px"><div id="t5a" style="font-size:78px;line-height:110px;font-weight:300;letter-spacing:0">Y A SOPLAR</div></div>
  <div class="mask" style="top:345px;height:150px"><div id="t5b" style="font-size:128px;line-height:150px">LAS VELITAS</div></div>
- <div class="card" id="k5" style="left:90px;top:580px;width:900px;height:1080px"><img id="f5" src="fotos/p4.jpg" style="object-position:50% 60%"></div>
+ <div class="card" id="k5" style="left:90px;top:580px;width:900px;height:1080px"><img id="f5" src="fotos_blur/p4.jpg" style="object-position:50% 60%"></div>
 </div>
 
 <!-- 6: humo -->
@@ -76,14 +76,14 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0b0b0b;font-fam
  <div class="mask" style="top:250px;height:100px"><div id="t7a" style="font-size:76px;line-height:100px;font-weight:300;letter-spacing:0">MINI GOLF Y</div></div>
  <div class="mask" style="top:335px;height:150px"><div id="t7b" style="font-size:124px;line-height:150px">ZONA KIDS</div></div>
  <div class="card" id="k7a" style="left:90px;top:540px;width:900px;height:620px"><img id="v7" style="object-position:50% 45%"></div>
- <div class="card" id="k7b" style="left:90px;top:1190px;width:900px;height:470px"><img src="fotos/s2.jpg"></div>
+ <div class="card" id="k7b" style="left:90px;top:1190px;width:900px;height:470px"><img src="fotos_blur/s2.jpg"></div>
 </div>
 
 <!-- 8: los grandes -->
 <div class="esc" id="e8">
  <div class="mask" style="top:250px;height:100px"><div id="t8a" style="font-size:76px;line-height:100px;font-weight:300;letter-spacing:0">Y LOS GRANDES</div></div>
  <div class="mask" style="top:335px;height:150px"><div id="t8b" style="font-size:118px;line-height:150px;color:#e31b23">TAMBIÉN</div></div>
- <div class="card" id="k8a" style="left:90px;top:540px;width:900px;height:560px"><img src="fotos/s1.jpg"></div>
+ <div class="card" id="k8a" style="left:90px;top:540px;width:900px;height:560px"><img src="fotos_blur/s1.jpg"></div>
  <div class="card" id="k8b" style="left:90px;top:1130px;width:900px;height:530px"><img id="v8" style="object-position:50% 55%"></div>
 </div>
 
@@ -144,7 +144,7 @@ function caer(el,u,t0){[...el.children].forEach(c=>{const tt=u-t0-+c.dataset.d;i
  $('globos').innerHTML=h;}
 letras($('g2'),'CUMPLE?');
 const CL={v2:['frente',72],v3:['mesa',84],v4:['canto',84],v6:['humo',84],v7:['golf',78],v8:['grandes',63],v9:['humo2',72]};
-function frame(id,u){const [n,N]=CL[id];const i=Math.min(N,Math.max(1,Math.floor(u*30)+1));const src=`clips/${n}/f${String(i).padStart(4,'0')}.jpg`;
+function frame(id,u){const [n,N]=CL[id];const i=Math.min(N,Math.max(1,Math.floor(u*30)+1));const src=`clips_blur/${n}/f${String(i).padStart(4,'0')}.jpg`;
  const el=$(id);if(!el.src.endsWith(src)){el.src=src;return el.decode().catch(()=>{})}}
 const kb=(el,u,z0,z1,d)=>el.style.transform=`scale(${z0+(z1-z0)*cl(u/d)})`;
 
