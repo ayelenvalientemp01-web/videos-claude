@@ -41,11 +41,9 @@ for b in range(nb):
     if b%4 in (0,2): add(stab(ch),t+.25)
     if b%4==3: add(stab(ch),t+.375)
 # efectos
-for tt in (0.85,2.4,3.4): add(whoosh(),tt,.5)
-# lluvia de fondo (ruido filtrado suave)
-r=np.random.default_rng(1).standard_normal(N); r=np.convolve(r,np.ones(6)/6,"same"); out+=r*.05
-for tt in (0.1,4.5): add(pop(),tt)
-add(pop(),1.2,.6)
+for tt in (2.5,3.75,5.3,6.3): add(whoosh(),tt,.5)
+for tt in (3.0,7.4): add(pop(),tt)
+add(pop(),4.1,.6)
 # golpe final
 add(kick(),DUR-1.0,1.2); add(stab([220,261.6,329.6,440],1.2)*np.exp(-np.arange(int(1.2*SR))/SR/0.5)*4,DUR-1.0,1)
 out=np.tanh(out*1.2); out/=np.max(np.abs(out))*1.12

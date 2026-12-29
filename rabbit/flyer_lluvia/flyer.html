@@ -4,15 +4,13 @@
 html,body{width:1080px;height:1920px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#1e2530 0,#0b0b0b 70%);font-family:Montserrat;color:#fff}
 .abs{position:absolute}.c{position:absolute;left:0;right:0;text-align:center;font-weight:900}
 .mask{position:absolute;overflow:hidden;left:0;right:0;text-align:center}
-.gota{position:absolute;width:4px;border-radius:2px;background:linear-gradient(rgba(190,215,255,0),rgba(190,215,255,.75))}
 .sh{filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
 </style></head><body>
-<div id="lluvia"></div>
-<img class="abs sh" id="logo" src="logo.png" style="left:360px;top:210px;width:360px">
-<div class="mask" style="top:420px;height:80px"><div id="t0" style="font-size:54px;font-weight:800;letter-spacing:4px;color:#ffd21f;line-height:80px">¿DÍA DE LLUVIA?</div></div>
-<div class="mask" style="top:500px;height:150px"><div id="t1" class="sh" style="font-size:128px;font-weight:900;letter-spacing:-3px;line-height:150px">¡ESTAMOS</div></div>
-<div class="c sh" id="t2" style="top:640px;height:150px;font-size:136px;letter-spacing:-4px;line-height:150px;color:#e31b23"></div>
-<div class="mask" style="top:795px;height:90px"><div id="t3" style="font-size:62px;font-weight:900;line-height:90px">DE 19 A 00 HS</div></div>
+<img id="bg" class="abs" style="left:0;top:0;width:1080px;height:1920px;object-fit:cover"><div id="osc" class="abs" style="inset:0;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.35) 40%,rgba(0,0,0,.5) 70%,rgba(0,0,0,.8))"></div>
+<img class="abs sh" id="logo" src="logo.png" style="left:350px;top:250px;width:380px">
+<div class="mask" style="top:470px;height:150px"><div id="t1" class="sh" style="font-size:128px;font-weight:900;letter-spacing:-3px;line-height:150px">¡ESTAMOS</div></div>
+<div class="c sh" id="t2" style="top:610px;height:150px;font-size:136px;letter-spacing:-4px;line-height:150px;color:#e31b23"></div>
+<div class="mask" style="top:765px;height:90px"><div id="t3" style="font-size:62px;font-weight:900;line-height:90px">DE 19 A 00 HS</div></div>
 <div class="abs" id="card" style="left:60px;top:930px;width:960px;height:780px;border-radius:70px;background:#e31b23;overflow:hidden">
  <div class="mask" style="top:50px;height:70px"><div id="t4" style="font-size:44px;font-weight:700;letter-spacing:1px;line-height:70px">Y SI NO QUERÉS MOJARTE...</div></div>
  <div class="mask" style="top:112px;height:115px"><div id="t5" style="font-size:96px;font-weight:900;letter-spacing:-2px;line-height:115px">PEDÍ TU</div></div>
@@ -22,7 +20,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:radial-gradient(
   <svg width="52" height="52" viewBox="0 0 24 24" style="vertical-align:-5px;margin-right:12px"><path fill="#e31b23" d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>376 482-1217</div>
 </div>
 <div class="c" id="dir" style="top:1748px;font-size:32px;font-weight:800;letter-spacing:4px">LAVALLE 3288 · POSADAS</div>
-<div id="salp"></div>
+
 <script>
 const $=id=>document.getElementById(id);const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const eo=x=>1-Math.pow(1-cl(x),3);const back=x=>{x=cl(x);const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
@@ -53,17 +51,15 @@ function moto(svg){svg.innerHTML=`
   <g class="rayos">${[0,45,90,135].map(a=>`<rect x="-38" y="-4" width="76" height="8" rx="4" fill="#bbb" transform="rotate(${a})"/>`).join('')}</g><circle r="12" fill="#ddd"/></g>`).join('')}`;}
 
 moto($('moto'));
-// lluvia
-let sd=3;const r=()=>(sd=sd*16807%2147483647)/2147483647;
-{let h='';for(let i=0;i<120;i++){const l=40+r()*90;h+=`<div class="gota" data-x="${r()*1200}" data-y="${r()*2100}" data-v="${1500+r()*900}" style="height:${l}px;opacity:${.35+r()*.5}"></div>`}$('lluvia').innerHTML=h;}
-{let h='';for(let i=0;i<10;i++)h+=`<div class="abs" data-x="${80+r()*920}" data-y="${1790+r()*90}" data-f="${r()}" style="border:3px solid rgba(190,215,255,.6);border-radius:50%"></div>`;$('salp').innerHTML=h;}
 $('t2').innerHTML=[...'ABIERTOS!'].map(c=>`<span style="display:inline-block">${c}</span>`).join('');
 const up=(id,u,t0,h)=>$(id).style.transform=`translateY(${h*(1-eo((u-t0)/.45))}px)`;
-window.setT=function(t){
- document.querySelectorAll('.gota').forEach(g=>{const y=(+g.dataset.y+t*+g.dataset.v)%2200-150,x=+g.dataset.x-y*.18;g.style.transform=`translate(${x}px,${y}px) rotate(10deg)`});
- [...$('salp').children].forEach(s=>{const ph=(t*1.3+ +s.dataset.f)%1,w=20+ph*90;s.style.width=w+'px';s.style.height=w*.28+'px';s.style.left=(+s.dataset.x-w/2)+'px';s.style.top=(+s.dataset.y-w*.14)+'px';s.style.opacity=(1-ph)*.8});
+const NF=174;let cur=-1;
+window.setT=async function(T){
+ const fi=Math.min(NF-1,Math.floor(T*30));if(fi!==cur){cur=fi;const im=$('bg');im.src=`clips/f${String(fi).padStart(4,'0')}.jpg`;await im.decode();}
+ const k=eo((T-2.6)/1.6);$('bg').style.filter=`blur(${k*9}px)`;$('bg').style.transform=`scale(${1+k*.04})`;$('osc').style.opacity=k;
+ const t=T-2.9;
  $('logo').style.transform=`scale(${Math.max(.001,back((t-.1)/.6))})`;
- up('t0',t,.5,80);up('t1',t,.9,150);
+ up('t1',t,.9,150);
  [...$('t2').children].forEach((s,i)=>{const v=(t-1.15-i*.06)/.6;s.style.transform=`translateY(${-500*(1-rebote(v))}px)`;s.style.opacity=v>0?1:0});
  up('t3',t,2.0,90);
  $('card').style.transform=`translateY(${1000*(1-eo((t-2.5)/.6))}px)`;
@@ -73,5 +69,5 @@ window.setT=function(t){
  $('tel').style.transform=`scale(${Math.max(.001,back((t-4.5)/.55))*(1+.035*Math.sin(Math.max(0,t-5.1)*6))})`;
  $('dir').style.opacity=eo((t-5)/.5);
 };
-setT(+location.hash.slice(1)||9);
+setT(+location.hash.slice(1)||11.5);
 </script></body></html>
