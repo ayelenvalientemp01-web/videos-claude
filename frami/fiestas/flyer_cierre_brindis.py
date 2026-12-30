@@ -129,10 +129,10 @@ def main():
         destello(d, x * K, y * K, r * K, DORADO)
 
     # logo
-    lg = Image.open(os.path.join(AQUI, "..", "recursos", "logo_frami.png")).convert("RGBA")
-    alto = 128 * K
+    lg = Image.open(os.path.join(AQUI, "..", "recursos", "fiestas", "logo_frami_navidad.png")).convert("RGBA")
+    alto = 170 * K
     lg = lg.resize((round(lg.width * alto / lg.height), alto), Image.LANCZOS)
-    im.alpha_composite(lg, (int(CX - lg.width / 2), 218 * K))
+    im.alpha_composite(lg, (int(CX - lg.width / 2), 186 * K))
     d = ImageDraw.Draw(im)
 
     # AVISO IMPORTANTE
@@ -156,13 +156,9 @@ def main():
     destello(d, CX, 818 * K, 9 * K, DORADO)
 
     d.text((CX, 880 * K), "Nos reencontramos el", font=f("Poppins-Regular.ttf", 30), fill=GRIS, anchor="ms")
-    bx0, bx1 = 190 * K, W - 190 * K
-    by0, by1 = 908 * K, 1088 * K
-    d.rounded_rectangle((bx0, by0, bx1, by1), 28 * K, fill=AMARILLO)
-    espaciado(d, CX, by0 + 56 * K, "LUNES", f("Poppins-Bold.ttf", 30), ROJO, 8 * K)
-    d.text((CX, by0 + 148 * K), "4 DE ENERO", font=f("Poppins-ExtraBold.ttf", 86), fill=AZUL, anchor="ms")
-
-    d.text((CX, 1150 * K), "en nuestro horario habitual.", font=f("Poppins-Regular.ttf", 30), fill=GRIS, anchor="ms")
+    espaciado(d, CX, 948 * K, "LUNES", f("Poppins-Bold.ttf", 34), ROJO, 8 * K)
+    d.text((CX, 1050 * K), "4 DE ENERO", font=f("Poppins-ExtraBold.ttf", 96), fill=AZUL, anchor="ms")
+    d.text((CX, 1124 * K), "en nuestro horario habitual.", font=f("Poppins-Regular.ttf", 30), fill=GRIS, anchor="ms")
 
     out = im.convert("RGB").resize((1080, 1350), Image.LANCZOS)
     ruta = os.path.join(SALIDA, "frami_cierre_ano_nuevo_brindis.png")
