@@ -47,6 +47,43 @@ def fondo():
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("RGBA")
 
 
+ZONAS_2027 = [(325, 232, 625, 510), (490, 40, 995, 1280)]
+BOLA_DER = (815, 0, 1080, 258)
+ESCALA, DX, DY = 0.9, 104, 62
+
+
+def separar_2027(im):
+    """Devuelve (fondo sin el 2027, capa RGBA del 2027 con fuegos)."""
+    a = np.asarray(im.convert("RGB"), np.float32)
+    zona = np.zeros(a.shape[:2], bool)
+    for (x0, y0, x1, y1) in ZONAS_2027:
+        zona[y0 * K:y1 * K, x0 * K:x1 * K] = True
+    x0, y0, x1, y1 = BOLA_DER
+    zona[y0 * K:y1 * K, x0 * K:x1 * K] = False
+    import cv2
+    zona_s = cv2.GaussianBlur(zona.astype(np.float32), (0, 0), 14 * K)
+    ref = np.median(a[1150 * K:1250 * K, 20 * K:300 * K].reshape(-1, 3), axis=0)
+    dist = np.abs(a - ref).max(axis=2)
+    alfa = np.clip((dist - 6) / 60, 0, 1) * zona_s
+    capa = np.dstack([a, alfa * 255]).astype(np.uint8)
+    # fondo liso y continuo detrás del 2027 (convolución normalizada, sin los dorados)
+    m = cv2.dilate((dist > 4).astype(np.uint8), np.ones((24 * K, 24 * K), np.uint8)).astype(np.float32)
+    libre = 1 - np.maximum(m, (zona_s > 0.02).astype(np.float32))
+    sig = 70 * K
+    num = cv2.GaussianBlur(a * libre[..., None], (0, 0), sig)
+    den = cv2.GaussianBlur(libre, (0, 0), sig)[..., None]
+    est = np.where(den > 0.01, num / np.maximum(den, 1e-3), ref)
+    peso = cv2.GaussianBlur(zona.astype(np.float32), (0, 0), 30 * K)
+    peso = np.clip(peso * 1.6, 0, 1)
+    # no tapar la esfera de arriba a la derecha
+    bx0, by0, bx1, by1 = BOLA_DER
+    peso[by0 * K:by1 * K, bx0 * K:bx1 * K] = 0
+    peso = cv2.GaussianBlur(peso, (0, 0), 6 * K)[..., None]
+    limpio = a * (1 - peso) + est * peso
+    return (Image.fromarray(limpio.astype(np.uint8)).convert("RGBA"),
+            Image.fromarray(capa, "RGBA"))
+
+
 def texto_oro(im, xy, txt, fn):
     m = Image.new("L", im.size, 0)
     ImageDraw.Draw(m).text(xy, txt, font=fn, fill=255, anchor="ls")
@@ -67,9 +104,11 @@ def texto_oro(im, xy, txt, fn):
 
 def limite(y):
     """Borde derecho libre a la altura y (coordenadas finales, sin K)."""
-    if y < 990:
-        return 470
-    return min(700, 963 - (y - 858) * 0.5675 - 50)
+    if y < 960:
+        return 560
+    if y > 1215:
+        return 840
+    return min(800, 1015 - (y - 832) * 0.5675 - 46)
 
 
 def parrafo(d, txt, y, fn, col, lh):
@@ -88,23 +127,26 @@ def parrafo(d, txt, y, fn, col, lh):
 
 
 def main():
-    im = fondo()
-    ft = f("Poppins-ExtraBold.ttf", 76)
-    texto_oro(im, (X0 * K, 784 * K), "¡FELIZ AÑO", ft)
-    texto_oro(im, (X0 * K, 872 * K), "NUEVO!", ft)
+    im, capa = separar_2027(fondo())
+    capa = capa.resize((round(W * ESCALA), round(H * ESCALA)), Image.LANCZOS)
+    ox = 490 * K - round(490 * K * ESCALA) + DX * K
+    oy = 40 * K - round(40 * K * ESCALA) + DY * K
+    im.alpha_composite(capa, (ox, oy))
+    ft = f("BebasNeue-Regular.ttf", 150)
+    texto_oro(im, (X0 * K, 820 * K), "¡FELIZ AÑO", ft)
+    texto_oro(im, (X0 * K, 948 * K), "NUEVO!", ft)
     d = ImageDraw.Draw(im)
-    d.rounded_rectangle((X0 * K, 904 * K, (X0 + 70) * K, 909 * K), 3 * K, fill=(226, 12, 52))
 
-    fp = f("Poppins-Regular.ttf", 22)
-    y = parrafo(d, P1, 1020, fp, CREMA, 33)
-    y = parrafo(d, P2, y + 46, fp, CREMA, 33)
-    y = parrafo(d, P3, y + 46, f("Poppins-SemiBold.ttf", 23), ORO, 33)
+    fp = f("Poppins-Regular.ttf", 25)
+    y = parrafo(d, P1, 1012, fp, CREMA, 37)
+    y = parrafo(d, P2, y + 50, fp, CREMA, 37)
+    y = parrafo(d, P3, y + 52, f("Poppins-SemiBold.ttf", 26), ORO, 37)
     print("fin texto", y)
 
     lg = Image.open(os.path.join(AQUI, "..", "recursos", "fiestas", "logo_frami_navidad.png")).convert("RGBA")
-    alto = 165 * K
+    alto = 150 * K
     lg = lg.resize((round(lg.width * alto / lg.height), alto), Image.LANCZOS)
-    im.alpha_composite(lg, (W - 66 * K - lg.width, 1150 * K))
+    im.alpha_composite(lg, (W - 60 * K - lg.width, 1176 * K))
 
     out = im.convert("RGB").resize((1080, 1350), Image.LANCZOS)
     ruta = os.path.join(SALIDA, "frami_feliz_2027.png")
