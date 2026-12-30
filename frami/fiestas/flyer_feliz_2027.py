@@ -85,6 +85,7 @@ def separar_2027(im):
 
 
 def texto_oro(im, xy, txt, fn):
+    H = im.height
     m = Image.new("L", im.size, 0)
     ImageDraw.Draw(m).text(xy, txt, font=fn, fill=255, anchor="ls")
     caja = m.getbbox()
@@ -92,7 +93,7 @@ def texto_oro(im, xy, txt, fn):
     sombra.putalpha(m.filter(ImageFilter.GaussianBlur(8 * K)).point(lambda v: int(v * 0.6)))
     im.alpha_composite(sombra, (0, 4 * K))
     y0, y1 = caja[1], caja[3]
-    grad = np.zeros((H, W, 3), np.float32)
+    grad = np.zeros((H, W, 3), np.float32)  # H = alto del lienzo
     t = np.clip((np.arange(H) - y0) / max(y1 - y0, 1), 0, 1)[:, None]
     c0, c1, c2 = np.array((248, 224, 160)), np.array((214, 170, 92)), np.array((176, 128, 58))
     col = np.where(t < 0.5, c0 + (c1 - c0) * (t / 0.5), c1 + (c2 - c1) * ((t - 0.5) / 0.5))
@@ -102,8 +103,12 @@ def texto_oro(im, xy, txt, fn):
     im.alpha_composite(capa)
 
 
+OFF = 0  # desplazamiento vertical del arte (historia)
+
+
 def limite(y):
     """Borde derecho libre a la altura y (coordenadas finales, sin K)."""
+    y -= OFF
     if y < 960:
         return 560
     if y > 1215:
@@ -126,12 +131,22 @@ def parrafo(d, txt, y, fn, col, lh):
     return y
 
 
-def main():
+def arte():
     im, capa = separar_2027(fondo())
     capa = capa.resize((round(W * ESCALA), round(H * ESCALA)), Image.LANCZOS)
     ox = 490 * K - round(490 * K * ESCALA) + DX * K
     oy = 40 * K - round(40 * K * ESCALA) + DY * K
     im.alpha_composite(capa, (ox, oy))
+    return im
+
+
+def logo(alto):
+    lg = Image.open(os.path.join(AQUI, "..", "recursos", "fiestas", "logo_frami_navidad.png")).convert("RGBA")
+    return lg.resize((round(lg.width * alto / lg.height), round(alto)), Image.LANCZOS)
+
+
+def main():
+    im = arte()
     ft = f("BebasNeue-Regular.ttf", 150)
     texto_oro(im, (X0 * K, 820 * K), "¡FELIZ AÑO", ft)
     texto_oro(im, (X0 * K, 948 * K), "NUEVO!", ft)
@@ -143,9 +158,7 @@ def main():
     y = parrafo(d, P3, y + 52, f("Poppins-SemiBold.ttf", 26), ORO, 37)
     print("fin texto", y)
 
-    lg = Image.open(os.path.join(AQUI, "..", "recursos", "fiestas", "logo_frami_navidad.png")).convert("RGBA")
-    alto = 150 * K
-    lg = lg.resize((round(lg.width * alto / lg.height), alto), Image.LANCZOS)
+    lg = logo(150 * K)
     im.alpha_composite(lg, (W - 60 * K - lg.width, 1176 * K))
 
     out = im.convert("RGB").resize((1080, 1350), Image.LANCZOS)
@@ -154,5 +167,65 @@ def main():
     print(ruta)
 
 
+def historia():
+    global OFF
+    OFF = 215
+    HH = 1920 * K
+    a = np.asarray(arte().convert("RGB"), np.float32).copy()
+    ref = np.median(a[1250 * K:1340 * K, 20 * K:600 * K].reshape(-1, 3), axis=0)
+    # saca la esfera cortada del borde superior derecho (quedaría flotando)
+    a[0:56 * K, 975 * K:] = ref
+    lienzo = np.zeros((HH, W, 3), np.float32) + ref
+    o = OFF * K
+    # prolonga los hilos de las esferas hacia arriba (mínimo por columna: quita los brillos sueltos)
+    fila = a[0:6 * K].min(axis=0, keepdims=True)
+    br = fila[0].max(axis=1) > ref.max() + 20
+    # solo hilos finos: descarta tramos anchos (brillos difusos)
+    hilo1 = np.zeros(W, np.float32)
+    x = 0
+    while x < W:
+        if br[x]:
+            x1 = x
+            while x1 < W and br[x1]:
+                x1 += 1
+            if x1 - x <= 6 * K:
+                hilo1[x:x1] = 1
+            x = x1
+        else:
+            x += 1
+    hilo1[25 * K:29 * K] = 1  # hilo de la esfera del borde izquierdo
+    hilo = hilo1[None, :, None]
+    fila = fila * hilo + ref * (1 - hilo)
+    lienzo[:o] = fila
+    t0 = (np.linspace(0, 1, 40 * K) ** 0.7)[:, None, None]
+    t0 = np.maximum(t0, hilo)
+    a = a.copy()
+    a[:40 * K] = fila * (1 - t0) + a[:40 * K] * t0
+    lienzo[o:o + H] = a
+    # funde el borde inferior del arte con el azul liso
+    fun = 120 * K
+    t = np.linspace(0, 1, fun)[:, None, None]
+    lienzo[o + H - fun:o + H] = a[H - fun:] * (1 - t) + ref * t
+    im = Image.fromarray(lienzo.astype(np.uint8)).convert("RGBA")
+
+    ft = f("BebasNeue-Regular.ttf", 150)
+    texto_oro(im, (X0 * K, (820 + OFF) * K), "¡FELIZ AÑO", ft)
+    texto_oro(im, (X0 * K, (948 + OFF) * K), "NUEVO!", ft)
+    d = ImageDraw.Draw(im)
+    fp = f("Poppins-Regular.ttf", 27)
+    y = parrafo(d, P1, 1012 + OFF, fp, CREMA, 40)
+    y = parrafo(d, P2, y + 54, fp, CREMA, 40)
+    y = parrafo(d, P3, y + 56, f("Poppins-SemiBold.ttf", 28), ORO, 40)
+    print("fin texto historia", y)
+    lg = logo(150 * K)
+    im.alpha_composite(lg, (int(W / 2 - lg.width / 2), (y + 44) * K))
+
+    out = im.convert("RGB").resize((1080, 1920), Image.LANCZOS)
+    ruta = os.path.join(SALIDA, "frami_feliz_2027_historia.png")
+    out.save(ruta)
+    print(ruta)
+
+
 if __name__ == "__main__":
     main()
+    historia()
