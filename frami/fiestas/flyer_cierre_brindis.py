@@ -32,11 +32,18 @@ def f(nombre, tam):
     return ImageFont.truetype(os.path.join(FUENTES, nombre), int(tam * K))
 
 
-def fondo():
+def fondo(alto=None):
+    alto = alto or H
     im = Image.open(os.path.join(AQUI, "fotos", "brindis_usuario.jpg")).convert("RGB")
-    h = int(im.width * 5 / 4)
-    y0 = (im.height - h) // 2
-    im = im.crop((0, y0, im.width, y0 + h)).resize((W, H), Image.LANCZOS)
+    if alto / W <= im.height / im.width:
+        h = int(im.width * alto / W)
+        y0 = (im.height - h) // 2
+        im = im.crop((0, y0, im.width, y0 + h))
+    else:
+        w = int(im.height * W / alto)
+        x0 = (im.width - w) // 2
+        im = im.crop((x0, 0, x0 + w, im.height))
+    im = im.resize((W, alto), Image.LANCZOS)
     im = im.filter(ImageFilter.GaussianBlur(6 * K))
     a = np.asarray(im, np.float32)
     out = a * 0.74 + np.array(AZUL_OSC, np.float32) * 0.26
@@ -105,8 +112,8 @@ def pastilla(d, cy, txt, fn, fondo_col, texto_col, alto, ancho):
     d.text((CX, cy + 2 * K), txt, font=fn, fill=texto_col, anchor="mm")
 
 
-def main():
-    im = fondo()
+def main(capa_sola=False):
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)) if capa_sola else fondo()
 
     # destellos sobre la foto
     capa = Image.new("RGBA", im.size, (0, 0, 0, 0))
@@ -162,11 +169,31 @@ def main():
 
     espaciado(d, CX, 1192 * K, "FRAMI PRODUCTORES ASESORES", f("Poppins-SemiBold.ttf", 19), AZUL, 5 * K)
 
+    if capa_sola:
+        return im
     out = im.convert("RGB").resize((1080, 1350), Image.LANCZOS)
     ruta = os.path.join(SALIDA, "frami_cierre_ano_nuevo_brindis.png")
     out.save(ruta)
     print(ruta)
 
 
+def historia():
+    HH = 1920 * K
+    bg = fondo(HH)
+    bg.alpha_composite(main(capa_sola=True), (0, 285 * K))
+    capa = Image.new("RGBA", bg.size, (0, 0, 0, 0))
+    dc = ImageDraw.Draw(capa)
+    for (x, y, r, a, col) in [(150, 210, 24, 230, BLANCO), (200, 270, 9, 190, AMARILLO),
+                              (900, 250, 18, 220, AMARILLO), (950, 320, 8, 180, BLANCO),
+                              (170, 1690, 14, 210, AMARILLO), (920, 1700, 22, 230, BLANCO)]:
+        destello(dc, x * K, y * K, r * K, col + (a,))
+    bg.alpha_composite(capa)
+    out = bg.convert("RGB").resize((1080, 1920), Image.LANCZOS)
+    ruta = os.path.join(SALIDA, "frami_cierre_ano_nuevo_brindis_historia.png")
+    out.save(ruta)
+    print(ruta)
+
+
 if __name__ == "__main__":
     main()
+    historia()
