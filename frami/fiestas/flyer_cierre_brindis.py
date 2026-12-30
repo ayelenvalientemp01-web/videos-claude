@@ -118,14 +118,14 @@ def main():
     im.alpha_composite(capa)
 
     x0, x1 = 120 * K, W - 120 * K
-    y0, y1 = 150 * K, 1215 * K
+    y0, y1 = 150 * K, 1240 * K
     tarjeta(im, (x0, y0, x1, y1))
     cinta(im, CX, y0, 250 * K, 66 * K, 3)
     d = ImageDraw.Draw(im)
 
     # detalles dorados finos en el papel
     for (x, y, r) in [(190, 230, 13), (222, 270, 6), (890, 250, 10), (866, 290, 5),
-                      (186, 1150, 7), (896, 1140, 11)]:
+                      (186, 1110, 7), (896, 1100, 11)]:
         destello(d, x * K, y * K, r * K, DORADO)
 
     # logo
@@ -159,6 +159,8 @@ def main():
     espaciado(d, CX, 948 * K, "LUNES", f("Poppins-Bold.ttf", 34), ROJO, 8 * K)
     d.text((CX, 1050 * K), "4 DE ENERO", font=f("Poppins-ExtraBold.ttf", 96), fill=AZUL, anchor="ms")
     d.text((CX, 1124 * K), "en nuestro horario habitual.", font=f("Poppins-Regular.ttf", 30), fill=GRIS, anchor="ms")
+
+    espaciado(d, CX, 1192 * K, "FRAMI PRODUCTORES ASESORES", f("Poppins-SemiBold.ttf", 19), AZUL, 5 * K)
 
     out = im.convert("RGB").resize((1080, 1350), Image.LANCZOS)
     ruta = os.path.join(SALIDA, "frami_cierre_ano_nuevo_brindis.png")
