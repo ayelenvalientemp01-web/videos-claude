@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;font-family:Montserrat;color:#fff;background:radial-gradient(ellipse at 50% 42%,#2a2016 0,#120e0a 45%,#0b0b0b 80%)}
+.abs{position:absolute}.t{position:absolute;left:0;right:0;text-align:center;font-weight:900}
+.oro{background:linear-gradient(180deg,#fff3c4 0%,#e9c46a 35%,#b8892f 65%,#f3d98b 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+</style></head><body>
+<svg class="abs" id="deco" width="1080" height="1920" style="left:0;top:0"></svg>
+<img class="abs" src="logo.png" style="left:330px;top:300px;width:420px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.7))">
+<div class="t" style="top:600px;font-size:96px;letter-spacing:-1px">HORARIOS DE</div>
+<div class="t oro" style="top:700px;font-size:150px;letter-spacing:-5px;line-height:170px;filter:drop-shadow(0 0 22px rgba(233,196,106,.35))">FIN DE AÑO</div>
+<div class="t" style="top:960px;font-size:64px;letter-spacing:1px">JUEVES 31/12</div>
+<div class="t" style="top:1040px;font-size:58px;color:#e31b23;letter-spacing:2px">CERRADO</div>
+<div class="abs" style="left:390px;top:1150px;width:300px;height:5px;border-radius:3px;background:linear-gradient(90deg,transparent,#e9c46a,transparent)"></div>
+<div class="t" style="top:1200px;font-size:64px;letter-spacing:1px">VIERNES 1/1</div>
+<div class="t" style="top:1280px;font-size:58px;color:#e31b23;letter-spacing:2px">DE 19 A 00 HS</div>
+<div class="t" style="top:1360px;font-size:30px;font-weight:700;letter-spacing:4px;color:#e9c46a">EN NUESTRO HORARIO HABITUAL</div>
+<div class="t" style="top:1560px;font-size:30px;font-weight:800;letter-spacing:6px">@RABBIT.POSADAS</div>
+<script>
+const s=document.getElementById('deco');let h=`<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".45" stop-color="#d9b25a"/><stop offset=".7" stop-color="#9c7428"/><stop offset="1" stop-color="#f0d488"/></linearGradient>
+<filter id="gl"><feGaussianBlur stdDeviation="3"/></filter></defs>`;
+const star=(cx,cy,r,rot=0)=>{let p=[];for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2+rot,rr=i%2?r*.45:r;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1))}
+ let x=`<polygon points="${p.join(' ')}" fill="url(#g)"/>`;for(let i=0;i<5;i++){const a=Math.PI/5*2*i-Math.PI/2+rot;x+=`<line x1="${cx}" y1="${cy}" x2="${cx+r*Math.cos(a)}" y2="${cy+r*Math.sin(a)}" stroke="#fff6d0" stroke-opacity=".35" stroke-width="2"/>`}return x};
+const brillo=(cx,cy,r)=>`<path d="M${cx} ${cy-r}Q${cx} ${cy} ${cx+r} ${cy}Q${cx} ${cy} ${cx} ${cy+r}Q${cx} ${cy} ${cx-r} ${cy}Q${cx} ${cy} ${cx} ${cy-r}Z" fill="#f3d98b"/>`;
+// guirnaldas
+const guir=(x0,y0,x1,y1,c,n)=>{h+=`<path d="M${x0} ${y0}Q${(x0+x1)/2} ${c} ${x1} ${y1}" stroke="#c9a14e" stroke-width="2.5" fill="none" opacity=".8"/>`;
+ for(let i=1;i<n;i++){const t=i/n,x=(1-t)*(1-t)*x0+2*(1-t)*t*(x0+x1)/2+t*t*x1,y=(1-t)*(1-t)*y0+2*(1-t)*t*c+t*t*y1;h+=`<circle cx="${x}" cy="${y}" r="${i%2?9:6}" fill="url(#g)"/>`}};
+guir(-20,40,620,30,300,7);guir(380,0,1100,60,280,7);guir(-20,150,540,-10,250,5);
+// estrellas colgantes
+[[150,330,62],[330,190,48],[760,250,52],[940,420,68],[60,560,34],[1010,640,30]].forEach(([x,y,r],i)=>{h+=`<line x1="${x}" y1="0" x2="${x}" y2="${y-r}" stroke="#c9a14e" stroke-width="2.5"/><circle cx="${x}" cy="${y-r-60}" r="10" fill="url(#g)"/>`+star(x,y,r,(i%2?.12:-.1))});
+// fuegos artificiales
+let sd=5;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+const fuego=(cx,cy,R,n)=>{for(let i=0;i<n;i++){const a=2*Math.PI*i/n+rnd()*.1,r0=R*(.25+rnd()*.15),r1=R*(.75+rnd()*.25);
+ h+=`<line x1="${cx+r0*Math.cos(a)}" y1="${cy+r0*Math.sin(a)}" x2="${cx+r1*Math.cos(a)}" y2="${cy+r1*Math.sin(a)}" stroke="#e9c46a" stroke-width="3" stroke-linecap="round" opacity="${.55+rnd()*.4}"/>`;
+ if(i%3==0)h+=`<circle cx="${cx+(r1+14)*Math.cos(a)}" cy="${cy+(r1+14)*Math.sin(a)}" r="4" fill="#fff0b8"/>`}
+ h+=`<circle cx="${cx}" cy="${cy}" r="${R*.12}" fill="#fff0b8" filter="url(#gl)"/>`};
+fuego(80,1150,170,30);fuego(1010,1000,120,24);fuego(980,1560,160,28);fuego(120,1720,100,20);fuego(60,760,90,18);
+[[880,1180,22],[200,1500,26],[930,860,14],[160,1000,14],[700,1650,16],[300,560,12],[860,560,14]].forEach(([x,y,r])=>h+=brillo(x,y,r));
+// destellos dorados abajo
+for(let i=0;i<70;i++){const x=rnd()*1080,y=1700+rnd()*220;h+=`<circle cx="${x}" cy="${y}" r="${1.5+rnd()*3.5}" fill="#d9b25a" opacity="${.3+rnd()*.6}"/>`}
+s.innerHTML=h;
+</script></body></html>
