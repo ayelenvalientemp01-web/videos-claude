@@ -12,13 +12,13 @@ html,body{width:1080px;overflow:hidden;font-family:Montserrat;color:#fff;backgro
 <div class="t" id="l1" style="font-weight:900;font-size:80px;letter-spacing:-2px;line-height:1">FELIZ Y PRÓSPERO</div>
 <div class="t" id="l2" style="font-weight:900;font-size:128px;letter-spacing:-5px;line-height:1;color:#e31b23;filter:drop-shadow(0 0 22px rgba(227,27,35,.45))">AÑO NUEVO</div>
 <div class="t" id="l5" style="font-weight:700;font-size:32px;line-height:1.4;color:#f3ede3">Gracias por acompañarnos y compartir<br>cada momento con nosotros.</div>
-<div class="t serif" id="l3" style="font-size:58px;color:#e9c46a;line-height:1">les desea</div>
-<div class="t" id="l4" style="font-weight:800;font-size:30px;letter-spacing:6px;line-height:1">TODO EL EQUIPO DE RABBIT</div>
+<div class="t" id="l4" style="font-weight:800;font-size:30px;letter-spacing:6px;line-height:1"><span style="color:#e9c46a">LES DESEA</span> EL EQUIPO DE RABBIT</div>
+<div class="a" id="l3" style="left:470px;width:140px;height:4px;border-radius:2px;background:linear-gradient(90deg,transparent,#e9c46a,transparent)"></div>
 </div>
 <script>
 const H=location.hash=='#historia'?1920:1350, ST=H>1500;
 document.getElementById('w').style.height=H+'px';document.body.style.height=H+'px';
-const L=ST?{logo:250,num:470,l1:1065,l2:1155,l5:1310,l3:1430,l4:1500}:{logo:55,num:215,l1:745,l2:830,l5:985,l3:1100,l4:1170};
+const L=ST?{logo:250,num:470,l1:1065,l2:1155,l5:1310,l3:1440,l4:1480}:{logo:55,num:215,l1:745,l2:830,l5:985,l3:1110,l4:1150};
 for(const k of ['logo','num','l1','l2','l5','l3','l4'])document.getElementById(k).style.top=L[k]+'px';
 const NW=ST?980:900;const n=document.getElementById('num');n.style.width=NW+'px';n.style.left=(540-NW/2)+'px';
 // ---- decoración ----
