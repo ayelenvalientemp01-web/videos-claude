@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;overflow:hidden;font-family:Montserrat;color:#fff;background:#0b0b0b}
+#w{position:relative;width:1080px;overflow:hidden;background:radial-gradient(ellipse at 50% 48%,#3a2a12 0,#1a130b 38%,#0b0b0b 75%)}
+.a{position:absolute}.t{position:absolute;left:0;right:0;text-align:center}
+.serif{font-family:'Instrument Serif';font-style:italic}
+</style></head><body><div id="w">
+<svg class="a" id="deco" width="1080" style="left:0;top:0"></svg>
+<img class="a" id="logo" src="logo.png" style="left:390px;width:300px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.7))">
+<svg class="a" id="num" width="1080" height="560" viewBox="0 0 1080 560" style="left:0"></svg>
+<div class="t" id="l1" style="font-weight:900;font-size:80px;letter-spacing:-2px;line-height:1">FELIZ Y PRÓSPERO</div>
+<div class="t" id="l2" style="font-weight:900;font-size:128px;letter-spacing:-5px;line-height:1;color:#e31b23;filter:drop-shadow(0 0 22px rgba(227,27,35,.45))">AÑO NUEVO</div>
+<div class="t serif" id="l3" style="font-size:60px;color:#e9c46a;line-height:1">les desea</div>
+<div class="t" id="l4" style="font-weight:800;font-size:28px;letter-spacing:6px;line-height:1">RABBIT · FOOD &amp; DRINKS · EVENTOS</div>
+</div>
+<script>
+const H=location.hash=='#historia'?1920:1350, ST=H>1500;
+document.getElementById('w').style.height=H+'px';document.body.style.height=H+'px';
+const L=ST?{logo:250,num:500,l1:1130,l2:1220,l3:1395,l4:1475}:{logo:60,num:250,l1:830,l2:915,l3:1080,l4:1160};
+for(const k of ['logo','num','l1','l2','l3','l4'])document.getElementById(k).style.top=L[k]+'px';
+// ---- números globo ----
+const num=document.getElementById('num');
+let h=`<defs><linearGradient id="oro" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fff6d6"/><stop offset=".16" stop-color="#f3cf6e"/><stop offset=".38" stop-color="#c38a26"/><stop offset=".56" stop-color="#6f4710"/><stop offset=".74" stop-color="#d9a640"/><stop offset=".88" stop-color="#ffeaa0"/><stop offset="1" stop-color="#9a6618"/></linearGradient>
+<filter id="globo" x="-20%" y="-20%" width="140%" height="140%">
+ <feGaussianBlur in="SourceAlpha" stdDeviation="14" result="b"/>
+ <feSpecularLighting in="b" surfaceScale="9" specularConstant="1.25" specularExponent="28" lighting-color="#fffbe8" result="s"><fePointLight x="380" y="-120" z="300"/></feSpecularLighting>
+ <feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/>
+ <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="b2"/>
+ <feDiffuseLighting in="b2" surfaceScale="5" diffuseConstant="1" lighting-color="#fff" result="d"><feDistantLight azimuth="235" elevation="55"/></feDiffuseLighting>
+ <feComposite in="d" in2="SourceAlpha" operator="in" result="d2"/>
+ <feBlend in="SourceGraphic" in2="d2" mode="multiply" result="m"/>
+ <feComposite in="m" in2="s2" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="f"/>
+ <feDropShadow in="f" dx="0" dy="18" stdDeviation="16" flood-color="#000" flood-opacity=".55"/>
+</filter></defs>`;
+[['2',215,430,-9],['0',425,400,4],['2',640,440,-5],['7',860,405,8]].forEach(([c,x,y,r])=>{
+ h+=`<g transform="rotate(${r} ${x} ${y-160})" filter="url(#globo)"><text x="${x}" y="${y}" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="400" fill="url(#oro)" stroke="url(#oro)" stroke-width="34" stroke-linejoin="round" paint-order="stroke">${c}</text></g>`;
+ h+=`<path d="M${x} ${y+28} q -8 26 6 52 q 12 26 -4 60" stroke="#c9a14e" stroke-width="2.5" fill="none" opacity=".8" transform="rotate(${r} ${x} ${y-160})"/>`;
+});
+num.innerHTML=h;
+// ---- decoración ----
+const s=document.getElementById('deco');s.setAttribute('height',H);
+let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+let d=`<defs><radialGradient id="bo" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff4c9"/><stop offset=".35" stop-color="#e3b856"/><stop offset=".8" stop-color="#8a5f1c"/><stop offset="1" stop-color="#5a3c10"/></radialGradient>
+<radialGradient id="br" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ff8a8f"/><stop offset=".35" stop-color="#e31b23"/><stop offset=".85" stop-color="#7a0a0f"/><stop offset="1" stop-color="#4a0508"/></radialGradient>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".45" stop-color="#d9b25a"/><stop offset=".7" stop-color="#9c7428"/><stop offset="1" stop-color="#f0d488"/></linearGradient>
+<filter id="bl"><feGaussianBlur stdDeviation="5"/></filter></defs>`;
+const star=(cx,cy,r,rot,op=1,f='')=>{let p=[];for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2+rot,rr=i%2?r*.48:r;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1))}return `<polygon points="${p.join(' ')}" fill="url(#g)" opacity="${op}" ${f}/>`};
+const bola=(x,y,r,rojo,hilo)=>{let o='';if(hilo)o+=`<line x1="${x}" y1="0" x2="${x}" y2="${y-r-14}" stroke="#c9a14e" stroke-width="2"/>`;
+ o+=`<rect x="${x-r*.22}" y="${y-r-16}" width="${r*.44}" height="${18}" rx="3" fill="url(#g)"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#${rojo?'br':'bo'})"/><ellipse cx="${x-r*.35}" cy="${y-r*.4}" rx="${r*.22}" ry="${r*.12}" fill="#fff" opacity=".55" transform="rotate(-30 ${x-r*.35} ${y-r*.4})"/>`;return o};
+// confeti y estrellitas
+for(let i=0;i<150;i++){const x=rnd()*1080,y=rnd()*H;if(Math.abs(x-540)<300&&y>L.l1-30&&y<L.l4+60)continue;
+ const k=rnd();if(k<.45)d+=star(x,y,4+rnd()*9,rnd()*6,.5+rnd()*.5);else if(k<.8)d+=`<circle cx="${x}" cy="${y}" r="${1.5+rnd()*3}" fill="#f0d488" opacity="${.3+rnd()*.6}"/>`;
+ else d+=`<rect x="${x}" y="${y}" width="${6+rnd()*8}" height="${3+rnd()*3}" fill="${rnd()<.5?'#e31b23':'#e9c46a'}" transform="rotate(${rnd()*180} ${x} ${y})" opacity=".85"/>`}
+// estrellas grandes desenfocadas y nítidas
+d+=star(90,ST?700:170,90,.2,.85,'filter="url(#bl)"')+star(1010,ST?820:380,100,-.15,.8,'filter="url(#bl)"')+star(80,ST?1560:1260,80,.1,.7,'filter="url(#bl)"')+star(1000,ST?1700:1240,70,.3,.7,'filter="url(#bl)"');
+d+=star(230,ST?330:60,44,.1)+star(860,ST?300:70,38,-.2)+star(950,ST?1500:640,34,.2)+star(140,ST?1380:700,30,-.1);
+// bolas colgantes
+const by=ST?[ [150,300,46,0],[290,200,34,1],[800,220,40,1],[940,330,50,0] ]:[[150,120,42,0],[275,60,30,1],[810,75,34,1],[935,135,46,0]];
+by.forEach(([x,y,r,ro])=>d+=bola(x,y,r,ro,true));
+if(ST){d+=bola(120,1650,40,1,false)+bola(970,1620,46,0,false)}
+s.innerHTML=d;
+</script></body></html>
